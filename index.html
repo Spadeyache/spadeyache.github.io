@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&amp;display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="simple.css?v=20261024-resume-off">
+  <link rel="stylesheet" href="simple.css?v=20261202-headline">
 </head>
 <body>
   <div class="wrap">
@@ -28,13 +28,16 @@
     <main>
       <section class="what" aria-labelledby="what-headline">
         <p class="label">What</p>
-        <video class="what-video" data-loop-video muted loop playsinline preload="metadata"
+        <!--<video class="what-video" data-loop-video muted loop playsinline preload="metadata"
           poster="media/video/learning-as-it-goes-first.png?v=beige3"
           width="864" height="598"
           aria-label="A simulated robot arm notices a cube slipping, adjusts its grip until it holds, then uses a different grasp on a new object.">
           <source src="media/video/learning-as-it-goes.mp4?v=beige3" type="video/mp4">
-        </video>
-        <h1 class="headline" id="what-headline">I study how robots keep learning about the physical world through interaction after deployment.</h1>
+        </video>-->
+        <h1 class="headline" id="what-headline">
+          Robots that learn during deployment,
+          <span>from the gap between what they expect and what happens.</span>
+        </h1>
       </section>
 
       <dialog class="video-dialog" id="video-dialog" aria-labelledby="video-dialog-title">
@@ -50,7 +53,10 @@
       <section class="section" aria-labelledby="why-label">
         <p class="label" id="why-label">Why</p>
         <div class="why-body">
-          <p class="why-statement">I&rsquo;ve spent my life <span class="mark-hard">hardcoding adaptability</span>, into robots and into myself through field hockey. What excites me is machines that can <span class="mark-learned">learn it</span> the way I had to.</p>
+          <p class="why-statement">
+            I&rsquo;ve spent my life <span class="mark-hard">hardcoding adaptability</span><!--, into robots and into myself through field hockey. --> into robots.<br>
+            What excites me is machines that can <span class="mark-learned">learn it</span> the way I had to.
+          </p>
 
           <!-- Large screens only: the robot as evidence for "hardcoding adaptability". -->
           <figure class="why-robot" aria-label="My RoboCupJunior rescue robot and two field runs">
