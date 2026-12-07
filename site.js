@@ -254,6 +254,39 @@
     }
   });
 
+  // Carry one continuous stroke from the highlighted words to the robot.
+  const arrow = document.querySelector('.why-arrow');
+  if (arrow) {
+    const section = arrow.closest('.why');
+    const phrase = section.querySelector('.mark-hard');
+    const photo = section.querySelector('.field-photo img');
+    const statement = section.querySelector('.why-statement');
+    const drawArrow = () => {
+      const box = section.getBoundingClientRect();
+      const start = phrase.getClientRects()[0];
+      const robot = photo.getBoundingClientRect();
+      const text = statement.getBoundingClientRect();
+      const x = start.right - box.left - Math.min(24, start.width / 4);
+      const y = start.top - box.top + 1;
+      const tipX = robot.left - box.left + robot.width * 0.28;
+      const tipY = robot.top - box.top + robot.height * 0.04;
+      const turnX = Math.min(box.width - 13, Math.max(text.right - box.left + 29, tipX + 55));
+      const turnY = text.bottom - box.top + 12;
+      const approachY = robot.top - box.top - 75;
+      const [curve, head] = arrow.querySelectorAll('path');
+      curve.setAttribute('d', [
+        `M ${x} ${y} C ${box.width - 3} ${y - 70}, ${turnX + 8} ${turnY - 3}, ${turnX - 12} ${turnY + 3}`,
+        `s -21 -16 -7 -19 s 22 19 0 30`,
+        `S ${tipX + 37} ${approachY}, ${tipX} ${tipY}`,
+      ].join(' '));
+      const angle = Math.atan2(tipY - approachY, -37) * 180 / Math.PI;
+      head.setAttribute('d', 'M -9 -4 L 0 0 L -9 4');
+      head.setAttribute('transform', `translate(${tipX} ${tipY}) rotate(${angle})`);
+    };
+    new ResizeObserver(drawArrow).observe(section);
+    document.fonts.ready.then(drawArrow);
+  }
+
   // Home: floating clips open in a dialog, zooming from the clip.
   const dialog = document.querySelector('#video-dialog');
   if (dialog) {
