@@ -65,8 +65,7 @@
         const items = block.split(/\n(?=[-*]\s)/).map((item) => `<li>${inline(item.replace(/^[-*]\s+/, ''), slug)}</li>`);
         sections[sections.length - 1].blocks.push(`<ul>${items.join('')}</ul>`);
       } else if (block) {
-        const todo = /^\[[^\]]+\]$/.test(block) ? ' class="todo"' : '';
-        sections[sections.length - 1].blocks.push(`<p${todo}>${inline(block, slug)}</p>`);
+        sections[sections.length - 1].blocks.push(`<p>${inline(block, slug)}</p>`);
       }
     });
     return sections.map(({ heading, blocks }) => {
@@ -75,12 +74,17 @@
     }).join('');
   };
 
+  const loadNote = async (slug) => {
+    const response = await fetch(`notes/${slug}/note.md`);
+    if (!response.ok) throw new Error('Note could not load');
+    return { slug, ...parseFrontMatter(await response.text()) };
+  };
+
   const loadNotes = async () => {
-    const slugs = await (await fetch('notes/notes.json')).json();
-    return Promise.all(slugs.map(async (slug) => {
-      const text = await (await fetch(`notes/${slug}/note.md`)).text();
-      return { slug, ...parseFrontMatter(text) };
-    }));
+    const response = await fetch('notes/notes.json');
+    if (!response.ok) throw new Error('Note list could not load');
+    const slugs = await response.json();
+    return (await Promise.all(slugs.map(loadNote))).filter(({ meta }) => !meta.draft);
   };
 
   const square = (kind) => {
@@ -91,81 +95,29 @@
   };
 
   const notesFailed = (target) => {
-    target.replaceChildren(el('p', 'todo', 'Notes could not load. To preview locally, run "python3 -m http.server" in the site folder and open http://localhost:8000.'));
+    target.replaceChildren(el('p', '', 'The notes could not load. Refresh the page to try again.'));
   };
-
-  // Home: timeline rows, one open at a time. A mouse resting on a row for
-  // 0.75s opens it too; passing over on the way elsewhere does nothing.
-  const rows = Array.from(document.querySelectorAll('.timeline button'));
-  const setOpen = (button) => {
-    rows.forEach((other) => {
-      const isThis = other === button;
-      other.setAttribute('aria-expanded', String(isThis));
-      other.querySelector('.sign').textContent = isThis ? '−' : '+';
-      document.getElementById(other.getAttribute('aria-controls')).classList.toggle('is-open', isThis);
-    });
-  };
-  let hoverTimer = null;
-  rows.forEach((button) => {
-    button.addEventListener('click', () => {
-      clearTimeout(hoverTimer);
-      setOpen(button.getAttribute('aria-expanded') === 'true' ? null : button);
-    });
-    button.addEventListener('pointerenter', (event) => {
-      if (event.pointerType !== 'mouse' || button.getAttribute('aria-expanded') === 'true') return;
-      clearTimeout(hoverTimer);
-      hoverTimer = setTimeout(() => setOpen(button), 750);
-    });
-    button.addEventListener('pointerleave', () => clearTimeout(hoverTimer));
-  });
-
-  // Home: note count.
-  const count = document.querySelector('[data-note-count]');
-  if (count) {
-    fetch('notes/notes.json')
-      .then((r) => r.json())
-      .then((slugs) => { count.textContent = `${slugs.length} ${slugs.length === 1 ? 'note' : 'notes'}`; })
-      .catch(() => {});
-  }
 
   const noteHref = ({ slug, meta }) => meta.link || `note.html?n=${encodeURIComponent(slug)}`;
 
   const noteTitle = (note, tag, className) => {
     const title = el(tag, className);
-    let text = note.meta.title || note.slug;
-    if (!note.meta.draft) {
-      text = el('a', '', text);
-      text.href = noteHref(note);
-    }
-    title.append(square(note.meta.kind), text);
+    const link = el('a', '', note.meta.title || note.slug);
+    link.href = noteHref(note);
+    title.append(square(note.meta.kind), link);
     return title;
   };
 
-  // Investigation: title, one-line summary, link. Drafts show "Writing".
   const investigation = (note) => {
-    const item = el('article', `investigation${note.meta.draft ? ' draft' : ''}`);
+    const item = el('article', 'investigation');
     item.append(noteTitle(note, 'h3', 'title'));
     if (note.meta.summary) item.append(el('p', 'summary', note.meta.summary));
-    if (note.meta.draft) {
-      item.append(el('p', 'status', 'Writing'));
-    } else {
-      const more = el('a', '', note.meta.link ? 'Watch ↗' : 'Read the note →');
-      more.href = noteHref(note);
-      const line = el('p', 'more');
-      line.append(more);
-      item.append(line);
-    }
     return item;
   };
 
-  // Build post: one line. External links get ↗.
   const buildRow = (note) => {
-    const item = el('li', note.meta.draft ? 'draft' : '');
+    const item = el('li');
     item.append(noteTitle(note, 'span', 'title'));
-    const status = note.meta.draft ? 'Writing' : note.meta.link ? '↗' : '→';
-    const go = el('span', 'status', status);
-    if (!note.meta.draft) go.setAttribute('aria-hidden', 'true');
-    item.append(go);
     return item;
   };
 
@@ -189,10 +141,14 @@
     loadNotes().then((notes) => {
       const index = notes.findIndex((note) => note.slug === slug);
       if (index < 0) {
-        article.querySelector('[data-note-body]').replaceChildren(el('p', '', 'This note does not exist.'));
+        article.querySelector('[data-note-title]').textContent = 'Note unavailable';
         return;
       }
       const { meta, body } = notes[index];
+      if (meta.link) {
+        location.replace(meta.link);
+        return;
+      }
       document.title = `${meta.title} — Kent Nakai`;
 
       const tag = article.querySelector('[data-note-tag]');
@@ -215,16 +171,17 @@
       if (leadVideo && meta.poster) leadVideo.poster = resolve(slug, meta.poster);
 
       const discuss = article.querySelector('[data-discuss]');
+      article.querySelector('.note-end').hidden = false;
       if (meta.x) {
         discuss.href = meta.x;
       } else {
-        discuss.append(el('span', 'todo', ' [X LINK]'));
+        discuss.remove();
       }
 
       const next = article.querySelector('[data-next-note]');
-      const following = notes.slice(index + 1).concat(notes.slice(0, index)).find((note) => !note.meta.draft && !note.meta.link);
+      const following = notes.slice(index + 1).concat(notes.slice(0, index)).find((note) => note.slug !== slug);
       if (following) {
-        next.href = `note.html?n=${encodeURIComponent(following.slug)}`;
+        next.href = noteHref(following);
         next.textContent = `Next: ${following.meta.title} →`;
       } else {
         next.remove();
@@ -245,29 +202,21 @@
     });
   });
 
-  // Home: short explainer loops play silently, unless motion is reduced.
-  document.querySelectorAll('[data-loop-video]').forEach((video) => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      video.controls = true;
-    } else {
-      video.play().catch(() => { video.controls = true; });
-    }
-  });
-
   // Carry one continuous stroke from the highlighted words to the robot.
   const arrow = document.querySelector('.why-arrow');
   if (arrow) {
     const section = arrow.closest('.why');
-    const phrase = section.querySelector('.mark-hard');
+    const phrase = section.querySelector('.arrow-origin');
     const photo = section.querySelector('.field-photo img');
     const statement = section.querySelector('.why-statement');
     const drawArrow = () => {
+      if (!arrow.getClientRects().length) return;
       const box = section.getBoundingClientRect();
-      const start = phrase.getClientRects()[0];
+      const start = phrase.getBoundingClientRect();
       const robot = photo.getBoundingClientRect();
       const text = statement.getBoundingClientRect();
-      const x = start.right - box.left - Math.min(24, start.width / 4);
-      const y = start.top - box.top + 1;
+      const x = start.left - box.left + start.width * 0.65;
+      const y = start.top - box.top - 4;
       const tipX = robot.left - box.left + robot.width * 0.28;
       const tipY = robot.top - box.top + robot.height * 0.04;
       const turnX = Math.min(box.width - 13, Math.max(text.right - box.left + 29, tipX + 55));
@@ -283,7 +232,8 @@
       head.setAttribute('d', 'M -9 -4 L 0 0 L -9 4');
       head.setAttribute('transform', `translate(${tipX} ${tipY}) rotate(${angle})`);
     };
-    new ResizeObserver(drawArrow).observe(section);
+    const observer = new ResizeObserver(drawArrow);
+    [section, statement, photo].forEach((element) => observer.observe(element));
     document.fonts.ready.then(drawArrow);
   }
 

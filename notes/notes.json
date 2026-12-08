@@ -1,6 +1,5 @@
 [
   "slope-line-following",
-  "rescue-robot-fast-boot",
-  "jetson-object-orientation",
-  "failure-types"
+  "detector-quantization",
+  "faten-robot"
 ]

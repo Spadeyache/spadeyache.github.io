@@ -13,7 +13,7 @@ import re
 
 SITE = 'https://spadeyache.github.io'
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-PAGES = ['/', '/notes.html']
+PAGES = ['/', '/notes.html', '/faten/', '/faten/slope/']
 
 
 def front_matter(text):

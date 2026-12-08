@@ -19,14 +19,12 @@ Use progressive disclosure. The home page tells the clearest research story; det
 
 ## Page roles
 
-- `index.html`: landing page. What -> Why (timeline) -> How (link to notes).
-- `notes.html`: list of notes, filterable by Hardcoded / Learned.
-- `notes/<slug>/note.md`: one folder per note: metadata at the top (title, date, kind, project, keywords, media), then Problem -> What I did -> Result -> Still hardcoded. Format in `notes/README.md`.
-- `notes/notes.json`: note order. Feeds the notes page, the landing count, and each note's "Next" link.
-- `note.html`: renders any note via `note.html?n=<slug>`.
-- `robot.html`: deeper explanation of the robot (electronics, diagrams). Linked from the robot photo on the landing page.
-- `contact.html`: contact page.
-- `simple.css` + `site.js`: the active shared styles and behavior.
+- `index.html` introduces Kent’s research, shows the What / Why / How story, and links to the finished work. At 1100px and up the 220px profile rail stays 40px from the top. Below that it appears above the story.
+- `faten/index.html` presents the 2026 robot. Quantization comes first, followed by hardware, firmware and the electronics map. Keep demo behavior in `faten/parts.js` and scoped styles in `faten/parts.css`.
+- `faten/slope/` pairs an eight-step turning-point model with a simulated run. Only this page loads the local Three.js bundle. Label simulated traces and keep the no-WebGL reading path usable.
+- `notes.html` lists finished work. Metadata lives in `notes/<slug>/note.md`. `notes/notes.json` controls the public order. Linked entries may point to individual sections of a project.
+- `note.html?n=<slug>` renders local notes and forwards linked entries. `robot.html` leads to `/faten/#pcb`. Contact links live in the profile rail.
+- `simple.css` holds the shared page tokens and typography. `site.js` handles notes, the landing arrow, email reveal and click-to-play video dialogs.
 
 ## Writing
 
@@ -41,14 +39,12 @@ Use progressive disclosure. The home page tells the clearest research story; det
 
 ## Visual direction
 
-The reference mood is warm, calm, natural, and editorial: beige, olive green, warm brown, generous space, and honest materials. Font: Figtree. Colors are the tokens at the top of `simple.css`; do not add new ones.
+Use Figtree at 400, 500 and 600. Keep white pages, olive text (#4f5720), brown secondary text (#6e5232), and warm hairlines (#e6dfcf). The tokens live at the top of `simple.css`.
 
-- Orange (`--hardcoded`) tags hardcoded adaptability; green (`--learned`) tags learned adaptability.
-
-- Use orange for focus, actions, or small markers, not as a dominant background.
-- Avoid glossy startup styling, dark sci-fi themes, neon colors, and crowded dashboards.
-- Let images and diagrams carry evidence, but always give them a clear purpose and caption.
-- Prefer subtle motion. Respect `prefers-reduced-motion`.
+- Orange (#e2731f) marks adaptability engineered by hand. Green (#4e8a2e) marks adaptability the robot learns. Use these accents for squares, underlines or focus. Use olive or brown for readable text.
+- Keep the header to Kent Nakai linking home. Use small uppercase section labels and generous whitespace. Let a clear title link carry a reader into the next level of detail.
+- Keep stills flat. Give playable clips a small tilt, soft shadow and play dot. Load video on demand. Honor reduced-motion preferences.
+- Use external CSS and JavaScript under the existing CSP. Keep the landing page below 300 KB before playback and keep 3D code on the slope page.
 
 ## Experience rules
 

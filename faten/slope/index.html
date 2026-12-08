@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <link rel="icon" href="data:,">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; media-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="Kent Nakai explains how body tilt informed the four motor powers on Team FATEN’s 2026 rescue robot. Explore the turning point in a simulation.">
+  <title>Where the robot turns on a slope · Kent Nakai</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/simple.css">
+  <link rel="stylesheet" href="slope.css">
+  <script defer src="/vendor/three.r128.min.js"></script>
+  <script defer src="slope.js"></script>
+</head>
+<body>
+<div class="slope-page">
+  <header class="site-header">
+    <a class="site-title" href="/"><strong>Kent Nakai</strong></a>
+  </header>
+  <main>
+    <section class="slope-intro" aria-labelledby="page-title">
+      <p class="label"><span class="square hardcoded"></span> Hardcoded · <a href="/faten/">FATEN 2026</a></p>
+      <h1 class="headline" id="page-title">Where the robot turns on a slope</h1>
+      <p class="slope-lede">I wrote the motor-power model for our 2026 RoboCupJunior robot. When it climbs, more weight rests on the rear tires. That shifts the point it turns around. The model uses the robot’s tilt to choose how hard each motor pushes.</p>
+      <p class="model-note"><strong>Toy physics for intuition.</strong> In this simulation, a circle represents each tire’s available grip. Pushing the robot forward uses some of that grip, leaving less to resist a sideways slide. All angles, distances and traces below come from the simulation.</p>
+    </section>
+  <section class="slope-part part-head" aria-labelledby="investigation-title">
+    <h2 id="investigation-title">How I found it</h2>
+    <p>I checked the camera and the units first. The readings matched what the robot did. With the same controller, it turned differently when it approached the line from uphill and from downhill. The suspension joint twisted and absorbed part of the turn.</p>
+    <p>I kept the twisting joint and tried changing the power at each wheel to move the turning point while the suspension twisted. The demo below illustrates that attempt.</p>
+    <p><strong>Field result.</strong> In field tests, our robot followed the line smoothly on slopes.</p>
+  </section>
+  <section class="slope-part" id="physics">
+    <div class="part-head"><p class="label">Part 1 · interactive model</p><h2>What sets the turning point?</h2></div>
+    <div class="stage" id="s1">
+      <canvas tabindex="0" aria-label="3D view of the robot. Changes with each step below. Use arrow keys or drag to rotate the view. Press Home to reset it."></canvas>
+      <div class="ov" id="s1-chip">Simulated · flat ground</div>
+      <div class="hint">Drag or use arrow keys to rotate</div>
+    </div>
+    <div class="stepbar">
+      <button type="button" class="step-arrow" id="s1-prev" aria-label="Previous step">←</button>
+      <ol class="steps" id="s1-steps" aria-label="Model steps"></ol>
+      <button type="button" class="step-arrow" id="s1-next" aria-label="Next step">→</button>
+    </div>
+    <div class="cap" aria-live="polite"><span class="num" id="s1-num">1</span><div><h3 id="s1-title">Turning means sliding</h3><p id="s1-text">To turn, the robot drives its two sides at different speeds, and the tires slide sideways around a common point.</p></div></div>
+    <ul class="legend" id="s1-legend">
+      <li data-k="push"><span class="sw arrow"></span>motor push</li>
+      <li data-k="slide"><span class="sw arrow slide"></span>tire sliding sideways</li>
+      <li data-k="disc"><span class="sw disc"></span>grip budget of a tire</li>
+      <li data-k="weight"><span class="sw down"></span>weight</li>
+      <li data-k="hold"><span class="sw bar"></span>grip left to hold sideways</li>
+      <li data-k="spin"><span class="sw slip"></span>tire spinning</li>
+      <li data-k="axis"><span class="sw axis"></span>turning axis</li>
+      <li data-k="flat"><span class="sw ring"></span>turning axis on flat ground</li>
+      <li data-k="lever"><span class="sw lever"></span>axis to camera</li>
+      <li data-k="path"><span class="sw path"></span>camera's path</li>
+      <li data-k="ref"><span class="sw ref"></span>camera's path on flat ground</li>
+    </ul>
+    <button type="button" class="btn" id="s1-play">Pause animation</button>
+  </section>
+
+  <section class="slope-part" id="online">
+    <div class="part-head"><p class="label">Part 2 · simulated run</p><h2>Two ways to follow the same line</h2><p>Both robots use the same course and line-following controller. One sends equal power to the front and rear motors on each side. The other divides that power according to tilt. Watch the camera at the nose as each robot enters a turn.</p></div>
+    <div class="stage" id="s2">
+      <canvas tabindex="0" aria-label="Split-screen 3D view. Two robots follow the same line over a climb, a side slope and a descent. The left or top one gives front and rear motors the same power; the right or bottom one uses the model. Use arrow keys to rotate the view and Home to reset."></canvas>
+      <div class="ov" id="s2-a"><i class="equal-power"></i>Equal power</div>
+      <div class="ov" id="s2-b"><i class="model-power"></i>Tilt model</div>
+      <div class="ov" id="s2-sa"></div>
+      <div class="ov" id="s2-sb"></div>
+      <div class="hint">Drag or use arrow keys to rotate</div>
+    </div>
+    <div class="controls">
+      <button type="button" class="btn primary" id="s2-play">Pause</button>
+      <button type="button" class="btn" id="s2-restart">Restart</button>
+      <fieldset><legend>Speed</legend>
+        <label class="chip"><input type="radio" name="s2-speed" value="1" checked><span>1×</span></label>
+        <label class="chip"><input type="radio" name="s2-speed" value="2"><span>2×</span></label>
+      </fieldset>
+    </div>
+    <figure class="trace">
+      <figcaption class="trace-head"><b>Simulated camera distance from the line</b><span><i class="equal-power"></i>Equal power</span><span><i class="model-power"></i>Tilt model</span></figcaption>
+      <canvas id="trace" tabindex="0" role="img" aria-label="Simulated camera distance from the line for both robots, in centimeters. Use the left and right arrow keys to inspect distances."></canvas>
+      <p class="trace-note">If a simulated robot loses the line, a red ring marks the spot and the run resumes from the line. The top of the chart represents a simulated error of 12 cm or more.</p>
+      <p id="trace-reading" aria-live="polite"></p>
+    </figure>
+  </section>
+  <aside class="slope-limits" aria-labelledby="limits-title">
+    <h2 class="label" id="limits-title">Still hardcoded</h2>
+    <p>The model assumes the wheels share one slope. I couldn’t model a single wheel climbing while the chassis twisted, and I still had to tune the correction for sliding by hand.</p>
+    <p><span class="square learned"></span> <a href="/#research">I now study how robots can learn these corrections from the gap between what they expect and what happens.</a></p>
+  </aside>
+  </main>
+</div>
+</body>
+</html>

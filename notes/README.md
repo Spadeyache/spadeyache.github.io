@@ -4,7 +4,7 @@ Each note is a folder: `notes/<slug>/note.md`, plus any images or videos it uses
 
 ## Add a note
 
-1. Copy `slope-line-following/` and rename the folder (the folder name is the URL: `note.html?n=<folder>`).
+1. Create a folder under `notes/` and put `note.md` in it. Its public address uses the folder name in `note.html?n=<folder>`.
 2. Edit the metadata and text in `note.md`.
 3. Add the folder name to `notes.json`. Order there is the order on the Notes page.
 
@@ -15,7 +15,7 @@ The Notes page has two sections:
 - **Investigations (top):** the deep write-ups. Add `pinned: true` and a one-sentence `summary`.
 - **Building (below):** frequent, shorter build posts. Leave `pinned` out.
   Put new build posts at the top of their part of `notes.json` so the newest shows first.
-  To point a build post at Instagram or a video instead of a full note, add `link: <url>`.
+  To link a row to a finished project page or a video, add `link: <url>`.
 
 ## Metadata (top of note.md)
 
@@ -33,7 +33,7 @@ video: clip.mp4            # optional lead media: video or image
 poster: clip-first.png     # optional, for video
 caption: One line under the lead media.
 x: https://x.com/...       # optional, the "Discuss on X" link
-draft: true                # optional, listed as "Writing" and not linked
+draft: true                # optional, hides the note from the published list
 ---
 ```
 
