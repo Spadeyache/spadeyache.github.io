@@ -102,15 +102,22 @@ video:focus-visible {
 .square.none { background: transparent; }
 
 /* Landing page */
+html.homepage {
+  --placeholder: #ddd1b6;
+  --hairline: #cfc2a6;
+  --link-hover: #a34e12;
+}
+.homepage ::selection { color: #28251c; background: #b9b46d; }
 .landing { --page-width: 1320px; }
 .landing .site-title { text-wrap: balance; }
 
 .home-layout {
+  --profile-width: 200px;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 220px;
+  grid-template-columns: minmax(0, 1fr) var(--profile-width);
   column-gap: clamp(40px, 5vw, 72px);
   align-items: start;
-  padding: clamp(24px, 3vw, 48px) 0 96px;
+  padding: clamp(48px, 6vw, 88px) 0 112px;
 }
 
 .what, .why, .how { grid-column: 1; }
@@ -118,24 +125,24 @@ video:focus-visible {
 .what .headline {
   max-width: none;
   margin-top: 26px;
-  font-size: clamp(1.85rem, 4.1cqi, 2.65rem);
+  font-size: clamp(1.75rem, 3.7cqi, 2.5rem);
   text-wrap: balance;
 }
+.what .headline span { display: block; }
 .intro-bio { max-width: 660px; margin: 24px 0 0; color: var(--secondary); font-size: 19px; }
 
-.profile {
-  position: sticky;
-  top: 40px;
+.profile-slot {
   grid-column: 2;
   grid-row: 1 / span 3;
 }
+/* The grid sets the card's starting position. Auto insets keep it there
+   when the document scrolls, including at the bottom of the page. */
+.profile { position: fixed; width: var(--profile-width); }
 .field-robot { margin: 0; }
 .profile-photo {
   aspect-ratio: 4 / 5;
   border-radius: 8px;
-  object-fit: cover;
-  display: block;
-  width: 100%;
+  background: var(--placeholder);
 }
 .field-photo img { display: block; width: 100%; height: auto; }
 .field-robot p {
@@ -146,15 +153,16 @@ video:focus-visible {
 }
 .profile nav { display: grid; justify-items: start; margin-top: 18px; }
 .profile nav a, .profile nav button { padding: 4px 0; font-size: 16px; font-weight: 500; text-underline-offset: 0.2em; }
+.social-links { display: flex; gap: 2px; }
+.profile .social-links a { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; font-size: 22px; text-decoration: none; }
 .landing a { text-underline-offset: 0.2em; }
 
-.why, .how { margin-top: clamp(52px, 5vw, 76px); }
+.why, .how { margin-top: clamp(64px, 8vw, 116px); }
 .why { position: relative; }
 .why-statement {
   margin: 26px 0 0;
-  max-width: 720px;
-  font-size: clamp(22px, 2.1vw, 25px);
-  text-wrap: balance;
+  max-width: min(740px, 88%);
+  font-size: clamp(22px, 2.4vw, 30px);
   font-weight: 500;
   letter-spacing: -0.015em;
   line-height: 1.45;
@@ -165,15 +173,15 @@ video:focus-visible {
 .why-evidence {
   display: grid;
   grid-template-areas: "timeline robot";
-  grid-template-columns: minmax(0, 1fr) minmax(230px, 352px);
+  grid-template-columns: minmax(0, 1.45fr) minmax(230px, 1fr);
   align-items: start;
   gap: clamp(24px, 3vw, 48px);
   margin-top: 52px;
 }
 .timeline { grid-area: timeline; }
-.field-robot { grid-area: robot; max-width: 352px; width: 100%; }
+.field-robot { grid-area: robot; max-width: 360px; width: 100%; }
 .robot-stage { position: relative; }
-.field-photo { display: block; width: 100%; padding-top: 56px; }
+.field-photo { display: block; width: 74%; padding-top: 42px; }
 .why-arrow {
   position: absolute;
   inset: 0;
@@ -207,14 +215,14 @@ video:focus-visible {
 }
 .slope-clip, .victim-clip { width: 34%; position: absolute; }
 .slope-clip { top: 0; right: 23%; transform: rotate(-3deg); }
-.victim-clip { top: 32px; right: 0; transform: rotate(2deg); }
+.victim-clip { top: 32px; right: 0; transform: rotate(3deg); }
 .stage-clip:hover, .stage-clip:focus-visible { z-index: 1; }
 .stage-clip-media {
   position: relative;
   display: block;
   overflow: hidden;
   aspect-ratio: 16 / 10;
-  background: var(--hairline);
+  background: var(--placeholder);
   border-radius: 8px;
 }
 .stage-clip .stage-clip-media {
@@ -260,7 +268,7 @@ video:focus-visible {
 }
 
 .video-dialog::backdrop {
-  background: color-mix(in srgb, var(--bg) 95%, transparent);
+  background: rgba(233, 223, 201, 0.95);
   animation: video-backdrop-in 160ms ease-out;
 }
 
@@ -305,7 +313,7 @@ video:focus-visible {
 }
 
 @keyframes video-backdrop-in {
-  from { background: transparent; }
+  from { background: rgba(233, 223, 201, 0); }
 }
 
 .timeline {
@@ -314,20 +322,33 @@ video:focus-visible {
   list-style: none;
   border-top: 1px solid var(--hairline);
 }
-.timeline li {
+.timeline li { border-bottom: 1px solid var(--hairline); }
+.timeline button {
   display: grid;
-  grid-template-columns: 5.6rem 8px minmax(0, 1fr);
+  grid-template-columns: 5.5rem 1fr auto;
   align-items: baseline;
   gap: 10px;
-  border-bottom: 1px solid var(--hairline);
-  padding: 11px 0;
-  font-size: 16px;
-  line-height: 1.4;
+  width: 100%;
+  min-height: 44px;
+  padding: 9px 0;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  background: none;
+  border: 0;
+  cursor: pointer;
 }
-.timeline .year { color: var(--secondary); font-size: 14px; white-space: nowrap; }
+.timeline .year, .timeline .sign { color: var(--secondary); font-size: 13px; }
+.timeline .title { display: flex; align-items: baseline; gap: 10px; }
+.timeline .title { font-size: 16px; font-weight: 500; line-height: 1.4; }
 .timeline .square { width: 8px; height: 8px; }
+.timeline button:hover .title { color: var(--link-hover); }
+.timeline .detail { display: none; padding: 0 16px 14px 0; color: var(--secondary); font-size: 15px; }
+.timeline .detail.is-open { display: block; }
+.timeline .detail p { margin: 0; }
 
 .how-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.notes-more { display: flex; align-items: baseline; gap: 12px; color: var(--secondary); font-size: 14px; }
 .how-heading a, .project .status { font-size: 15px; }
 .projects {
   display: grid;
@@ -345,16 +366,16 @@ video:focus-visible {
 .project h3 a { text-decoration-thickness: 1px; text-underline-offset: .18em; }
 .project h3 a:hover { text-decoration-color: var(--hardcoded); }
 
-@media (max-width: 1099px) {
-  .home-layout { display: flex; flex-direction: column; align-items: stretch; padding-top: 12px; }
-  .profile { position: static; display: flex; align-items: center; gap: 24px; margin-bottom: 40px; }
-  .profile-photo { width: clamp(84px, 18vw, 132px); }
-  .profile nav { display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px; margin: 0; }
-  .profile:has(.profile-photo) nav { display: grid; gap: 0; }
+@media (max-width: 1050px) {
+  .home-layout { --profile-width: 168px; gap: 0 32px; }
+  .why-evidence { grid-template-columns: minmax(0, 1.35fr) minmax(200px, 1fr); }
   .projects { gap: 22px; }
 }
-@media (max-width: 899px) {
-  .why-arrow { display: none; }
+@media (max-width: 850px) {
+  .home-layout { display: block; padding-top: 36px; }
+  .profile { position: static; width: auto; margin-top: 28px; }
+  .profile-photo { width: 148px; aspect-ratio: 4 / 3; }
+  .profile nav { margin-top: 12px; }
 }
 @media (max-width: 640px) {
   .why-evidence, .projects { grid-template-columns: 1fr; gap: 36px; }
@@ -551,7 +572,6 @@ video:focus-visible {
 @media (max-width: 720px) {
   :root { --gutter: 20px; }
 
-  .timeline li { grid-template-columns: 5rem 8px minmax(0, 1fr); }
   .video-dialog { width: calc(100% - 20px); }
   .notes-page { padding: 32px 0 96px; }
   .notes-intro h1 { font-size: 32px; }

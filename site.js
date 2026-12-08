@@ -98,6 +98,40 @@
     target.replaceChildren(el('p', '', 'The notes could not load. Refresh the page to try again.'));
   };
 
+  // Home: timeline rows, one open at a time. A mouse resting on a row for
+  // 0.75s opens it too; passing over on the way elsewhere does nothing.
+  const rows = Array.from(document.querySelectorAll('.timeline button'));
+  const setOpen = (button) => {
+    rows.forEach((other) => {
+      const isThis = other === button;
+      other.setAttribute('aria-expanded', String(isThis));
+      other.querySelector('.sign').textContent = isThis ? '−' : '+';
+      document.getElementById(other.getAttribute('aria-controls')).classList.toggle('is-open', isThis);
+    });
+  };
+  let hoverTimer = null;
+  rows.forEach((button) => {
+    button.addEventListener('click', () => {
+      clearTimeout(hoverTimer);
+      setOpen(button.getAttribute('aria-expanded') === 'true' ? null : button);
+    });
+    button.addEventListener('pointerenter', (event) => {
+      if (event.pointerType !== 'mouse' || button.getAttribute('aria-expanded') === 'true') return;
+      clearTimeout(hoverTimer);
+      hoverTimer = setTimeout(() => setOpen(button), 750);
+    });
+    button.addEventListener('pointerleave', () => clearTimeout(hoverTimer));
+  });
+
+  // Home: note count.
+  const count = document.querySelector('[data-note-count]');
+  if (count) {
+    fetch('notes/notes.json')
+      .then((r) => r.json())
+      .then((slugs) => { count.textContent = `${slugs.length} ${slugs.length === 1 ? 'note' : 'notes'}`; })
+      .catch(() => {});
+  }
+
   const noteHref = ({ slug, meta }) => meta.link || `note.html?n=${encodeURIComponent(slug)}`;
 
   const noteTitle = (note, tag, className) => {
@@ -206,17 +240,16 @@
   const arrow = document.querySelector('.why-arrow');
   if (arrow) {
     const section = arrow.closest('.why');
-    const phrase = section.querySelector('.arrow-origin');
+    const phrase = section.querySelector('.mark-hard');
     const photo = section.querySelector('.field-photo img');
     const statement = section.querySelector('.why-statement');
     const drawArrow = () => {
-      if (!arrow.getClientRects().length) return;
       const box = section.getBoundingClientRect();
-      const start = phrase.getBoundingClientRect();
+      const start = phrase.getClientRects()[0];
       const robot = photo.getBoundingClientRect();
       const text = statement.getBoundingClientRect();
-      const x = start.left - box.left + start.width * 0.65;
-      const y = start.top - box.top - 4;
+      const x = start.right - box.left - Math.min(24, start.width / 4);
+      const y = start.top - box.top + 1;
       const tipX = robot.left - box.left + robot.width * 0.28;
       const tipY = robot.top - box.top + robot.height * 0.04;
       const turnX = Math.min(box.width - 13, Math.max(text.right - box.left + 29, tipX + 55));
@@ -232,8 +265,7 @@
       head.setAttribute('d', 'M -9 -4 L 0 0 L -9 4');
       head.setAttribute('transform', `translate(${tipX} ${tipY}) rotate(${angle})`);
     };
-    const observer = new ResizeObserver(drawArrow);
-    [section, statement, photo].forEach((element) => observer.observe(element));
+    new ResizeObserver(drawArrow).observe(section);
     document.fonts.ready.then(drawArrow);
   }
 
