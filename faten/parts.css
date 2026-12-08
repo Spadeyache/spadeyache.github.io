@@ -1,4 +1,16 @@
-/* The shared stylesheet supplies the site palette, typography and focus ring. */
+/* Page palette for the FATEN robot. This stylesheet loads only on /faten/. */
+:root {
+  --bg: #fff;
+  --hairline: #e6dfcf;
+  --placeholder: var(--hairline);
+  --link-hover: var(--secondary);
+}
+
+::selection {
+  color: var(--text);
+  background: var(--hairline);
+}
+
 .faten-page .wrap { max-width: 1240px; }
 .faten-page .site-header { padding-block: 30px; }
 .faten-page :is(h1, h2, h3, p, dl, dd, figure) { margin: 0; }

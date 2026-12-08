@@ -1,12 +1,12 @@
 :root {
-  --bg: #fff;
+  --bg: #e9dfc9;
   --text: #4f5720;
   --secondary: #6e5232;
-  --hairline: #e6dfcf;
-  --placeholder: var(--hairline);
+  --hairline: #cfc2a6;
+  --placeholder: #ddd1b6;
   --hardcoded: #e2731f;
   --learned: #4e8a2e;
-  --link-hover: var(--secondary);
+  --link-hover: #a34e12;
   --page-width: 1040px;
   --gutter: 32px;
 }
@@ -28,8 +28,8 @@ body {
 }
 
 ::selection {
-  color: var(--text);
-  background: var(--hairline);
+  color: #28251c;
+  background: #b9b46d;
 }
 
 a { color: var(--text); }
