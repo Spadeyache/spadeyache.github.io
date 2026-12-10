@@ -6,8 +6,8 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; media-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests">
   <meta name="referrer" content="no-referrer">
   <meta name="tdm-reservation" content="1">
-  <meta name="description" content="How Team FATEN built its 2026 rescue robot, from the drivetrain to quantizing a victim detector for the K230D.">
-  <title>FATEN rescue robot · Kent Nakai</title>
+  <meta name="description" content="Kent Nakai's autonomous rescue robot for RoboCupJunior Rescue Line: consistent driving, an 8-bit detector on the K230D, control software and custom hardware.">
+  <title>Autonomous rescue robot · Kent Nakai</title>
   <link rel="icon" href="data:,">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -15,419 +15,495 @@
   <link rel="stylesheet" href="/simple.css">
   <link rel="stylesheet" href="parts.css">
   <script defer src="parts.js"></script>
+  <script defer src="/site.js"></script>
 </head>
 <body class="faten-page">
 <div class="wrap">
   <header class="site-header"><a class="site-title" href="/"><strong>Kent Nakai</strong></a></header>
   <main>
-    <section class="robot-hero" aria-labelledby="robot-title">
-      <div>
+
+    <section class="intro" aria-labelledby="robot-title">
+      <div class="intro-text">
         <p class="label">RoboCupJunior Rescue Line · 2026</p>
-        <h1 id="robot-title">The FATEN rescue robot</h1>
-        <p class="intro">Our robot follows a line over bumps and ramps, then finds, picks up and sorts victims in the rescue zone.</p>
-        <p>We built the chassis, electronics and firmware. Hampus redesigned the chassis and proposed putting the servos inside the wheels. Joshua designed the first circuit boards. I worked on the tires, retuning, board layouts, the motor-power model and <a href="#quant">detector quantization</a>.</p>
-        <p><a href="https://github.com/Spadeyache/FATEN-RCJ26">Code, hardware and test reports on GitHub ↗</a></p>
+        <h1 id="robot-title">Autonomous rescue robot</h1>
+        <p class="lede">It follows a line over bumps and ramps, then finds, picks up and sorts rescue balls.</p>
+        <p>I’ve competed in RoboCup since I was 9 and led our team, FATEN, from 2021 to 2026. On this robot I worked across the hardware, electronics, manufacturing, software and detection models. Hampus Mollgård redesigned the chassis and proposed the in-wheel servos. Joshua designed the first PCBs.</p>
+        <p class="results">Our earlier robots won the USA Rescue Line title in 2023, 2024 and 2025. This one placed 10th of 27 at RoboCup 2026 in Incheon.</p>
+        <p class="repo"><a href="https://github.com/Spadeyache/FATEN-RCJ26">Code, hardware and test reports on GitHub ↗</a></p>
       </div>
-<figure class="hotmap">
-    <div class="hotspots"><img src="img/iso-front.webp" width="780" height="549" alt="CAD render of the FATEN robot: orange printed chassis, four blue wheels, camera and bumper at the front, two gripper rings on top.">
-    <a href="#suspension" aria-label="1, Suspension">1</a>
-    <a href="#debris" aria-label="2, Debris remover">2</a>
-    <a href="#touch-tof" aria-label="3, Touch bumper and ToF">3</a>
-    <a href="#slope" aria-label="4, Low centre of mass">4</a>
-    <a href="#ir-camera" aria-label="5, IR camera">5</a>
-    <a href="#ai" aria-label="6, AI victim detection">6</a>
-    <a href="#arm" aria-label="7, Arm and grippers">7</a>
-    </div><figcaption>Our 2026 CAD model. Select a number to explore the part.</figcaption>
-  </figure>
+      <figure class="runs">
+        <div class="run run-line">
+          <img src="img/run-line.webp" width="840" height="626" alt="A Rescue Line field: a black line on white tiles, with ramps, scattered wooden debris and a block as an obstacle. Team members stand around it.">
+          <button class="stage-clip run-clip" type="button"
+            data-video-src="/media/video/slope-line-following.mp4" data-video-poster="/media/home/slope-run.webp"
+            data-video-title="Following the line through a flat-to-slope transition." data-video-angle="-3">
+            <span class="stage-clip-media"><img src="/media/home/slope-run.webp" alt="" loading="lazy"><span class="stage-play" aria-hidden="true"></span></span>
+          </button>
+          <p class="run-cap"><b>1</b> The line: bumps, debris, an obstacle and ramps</p>
+        </div>
+        <div class="run run-rescue">
+          <img src="img/run-rescue.webp" width="480" height="643" alt="The rescue zone: silver and black balls on the floor, a red corner and a green corner, with a robot on the ramp behind it.">
+          <button class="stage-clip run-clip" type="button"
+            data-video-src="/media/video/victim-zone.mp4" data-video-poster="/media/home/victim-zone.webp"
+            data-video-title="Finding, retrieving, and relocating a victim." data-video-angle="3">
+            <span class="stage-clip-media"><img src="/media/home/victim-zone.webp" alt="" loading="lazy"><span class="stage-play" aria-hidden="true"></span></span>
+          </button>
+          <p class="run-cap"><b>2</b> The rescue zone: silver balls are live, black are dead</p>
+        </div>
+        <figcaption>Photos from RoboCup 2024 in Eindhoven. The clips show this robot.</figcaption>
+      </figure>
     </section>
-    <section class="glance-section" aria-labelledby="glance-heading">
-      <h2 id="glance-heading" class="label">At a glance</h2>
-      <div class="glance">
-        <div><strong>3</strong><p>US Rescue Line titles from 2023 through 2025. Our team also placed third at RoboCupJunior Asia Pacific in 2023.</p></div>
-        <div><strong>3</strong><p>Processors share one control loop. The Teensy steers, the ESP32-S3 reads the line and the K230D detects victims.</p></div>
-        <div><strong>0.9991</strong><p>Cosine similarity between the quantized detector’s outputs and its float reference in the team’s tests.</p></div>
-        <div><strong>1,607</strong><p>Annotated images across two detectors. We used 1,158 for victims and 449 for evacuation-zone corners.</p></div>
+
+    <section class="highlights" aria-labelledby="highlights-label">
+      <h2 class="label" id="highlights-label">Highlights</h2>
+      <div class="map">
+        <figure class="map-robot">
+          <div class="map-photo">
+            <img src="img/robot.webp" width="960" height="844" alt="Our 2026 rescue robot: an orange 3D-printed frame, four blue treaded wheels, two gripper rings on top and a camera at the front.">
+            <a tabindex="-1" aria-hidden="true" class="pin pin-detect" href="#detect" aria-label="1, On-chip detection">1</a>
+            <a tabindex="-1" aria-hidden="true" class="pin pin-drive" href="#drive" aria-label="2, Consistent driving">2</a>
+            <a tabindex="-1" aria-hidden="true" class="pin pin-soft" href="#software" aria-label="3, Control software">3</a>
+            <a tabindex="-1" aria-hidden="true" class="pin pin-hard" href="#hardware" aria-label="4, Custom hardware">4</a>
+          </div>
+          <figcaption>Our 2026 robot</figcaption>
+        </figure>
+
+        <div class="map-item item-detect" data-pin="pin-detect">
+          <a class="cap" href="#detect"><span class="cap-n">01</span>
+            <svg class="cap-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 8V3h5M16 3h5v5M21 16v5h-5M8 21H3v-5"/><circle cx="12" cy="12" r="4"/></svg>
+            <span class="cap-t">On-chip detection</span></a>
+          <ul class="cap-subs">
+            <li><a href="#quant">8-bit quantization</a></li>
+            <li><a href="#ir-camera">IR camera</a></li>
+            <li><a href="#ai">Two detectors</a></li>
+          </ul>
+        </div>
+
+        <div class="map-item item-drive" data-pin="pin-drive">
+          <a class="cap" href="#drive"><span class="cap-n">02</span>
+            <svg class="cap-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="11" r="6.5"/><circle cx="12" cy="11" r="2"/><path d="M2 21h7.5c1.2-2.4 3.8-2.4 5 0H22"/></svg>
+            <span class="cap-t">Consistent driving</span></a>
+          <ul class="cap-subs">
+            <li><a href="#suspension">Suspension</a></li>
+            <li><a href="#tires">Tires</a></li>
+            <li><a href="#in-wheel">In-wheel servos</a></li>
+            <li><a href="#slope">Slope power model</a></li>
+          </ul>
+        </div>
+
+        <div class="map-item item-soft" data-pin="pin-soft">
+          <a class="cap" href="#software"><span class="cap-n">03</span>
+            <svg class="cap-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20.5 3.5v4h-4"/><path d="M9.5 9.5 7 12l2.5 2.5M14.5 9.5 17 12l-2.5 2.5"/></svg>
+            <span class="cap-t">Control software</span></a>
+          <ul class="cap-subs">
+            <li><a href="#system">Three processors</a></li>
+            <li><a href="#line">Line following</a></li>
+            <li><a href="#filter">Noisy-frame filter</a></li>
+          </ul>
+        </div>
+
+        <div class="map-item item-hard" data-pin="pin-hard">
+          <a class="cap" href="#hardware"><span class="cap-n">04</span>
+            <svg class="cap-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="6" y="6" width="12" height="12" rx="1.5"/><rect x="9.5" y="9.5" width="5" height="5"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg>
+            <span class="cap-t">Custom hardware</span></a>
+          <ul class="cap-subs">
+            <li><a href="#pcb">PCBs</a></li>
+            <li><a href="#debris">Debris remover</a></li>
+            <li><a href="#touch-tof">Bumper + ToF</a></li>
+            <li><a href="#arm">Arm + grippers</a></li>
+            <li><a href="#making">Manufacturing</a></li>
+          </ul>
+        </div>
+
+        <svg class="map-lines" aria-hidden="true" focusable="false"></svg>
       </div>
     </section>
-<section class="part" id="quant">
-  <div class="spec">
-    <p class="of">Part 10 · Start here</p>
-    <h2>Getting the detector to work in 8-bit</h2>
-    <p class="lede">Our victim detector worked in floating point. On the K230D, the converted YOLOv8n model found nothing. Its highest class score was about 0.0025.</p>
-    <p>I checked the output shape, camera preprocessing and calibration frames, then tested the same compiled model in two versions of the PC simulator. Version 2.9.0 of nncase mishandled the detector’s box-prediction head. In version 2.11.0, that same file produced usable boxes.</p>
-    <p>With 8-bit weights and 16-bit activations, the detector took <strong>3.4 MB</strong>. On 50 validation images, its best-box overlap was <strong>0.732</strong>. The float model used 11.6 MB and scored 0.729.</p>
-    <details class="experiments">
-      <summary>Earlier experiments and deployment</summary>
-      <p>The first detector used anchors to predict boxes. After quantization, its recall at a confidence threshold of 0.05 fell from 0.987 to 0.026. Changing calibration and promoting selected layers to 16-bit kept recall at or below 0.11. Quantization-aware training brought it to 0.276.</p>
-      <p>I switched to YOLOv8n and compared models by the overlap of the highest-scoring box with each labelled object. That is the box the robot uses to steer. My Docker pipeline tests five quantization settings against the float model and ranks their agreement.</p>
-    </details>
-  </div>
-  <div class="demo" id="demo-quant">
-    <div class="demo-head"><span class="demo-title">Quantization tests · 50 validation images</span></div>
-    <div class="controls">
-      <fieldset><legend>Measure</legend>
-        <label class="chip"><input type="radio" name="q-m" id="q-bsi" value="bsi" checked><span>Best-box IoU</span></label>
-        <label class="chip"><input type="radio" name="q-m" id="q-r4" value="r4"><span>Recall, score ≥ 0.4</span></label>
-        <label class="chip"><input type="radio" name="q-m" id="q-r05" value="r05"><span>Recall, score ≥ 0.05</span></label>
-      </fieldset>
-    </div>
-    <div class="qchart" id="q-chart">
-      <div class="qaxis"><span></span><span class="ticks"><span>0</span><span>0.25</span><span>0.5</span><span>0.75</span><span>1</span></span><span></span></div>
-      <div id="q-rows"></div>
-    </div>
-    <p class="qnote" id="q-def">Best-box IoU measures the overlap between each labelled object and the highest-scoring box of its class.</p>
-    <details class="qtable"><summary>Read the test results as a table</summary><div class="tw"><table id="q-table"></table></div></details>
-  </div>
-</section>
 
-<div class="hardware-intro"><p class="demo-disclosure">The hardware animations use our CAD and firmware. Their dimensions, distances and confidence scores are illustrative. The software test figures come from our repository.</p><details class="part-index"><summary>Explore all 11 parts</summary><nav class="contents" aria-label="Contents">
-  <div><p class="ch">Hardware · on the line</p><ol>
-    <li><a href="#suspension"><span class="n">1</span>Suspension</a></li>
-    <li><a href="#debris"><span class="n">2</span>Debris remover</a></li>
-    <li><a href="#touch-tof"><span class="n">3</span>Bumper + ToF</a></li>
-    <li><a href="#slope"><span class="n">4</span>Low centre of mass</a></li>
-  </ol></div>
-  <div><p class="ch">Hardware · evacuation zone</p><ol>
-    <li><a href="#ir-camera"><span class="n">5</span>IR camera</a></li>
-    <li><a href="#ai"><span class="n">6</span>AI victim detection</a></li>
-    <li><a href="#arm"><span class="n">7</span>Arm + grippers</a></li>
-  </ol></div>
-  <div><p class="ch">Software</p><ol>
-    <li><a href="#system"><span class="n">8</span>Three processors, one loop</a></li>
-    <li><a href="#filter"><span class="n">9</span>Trusting a noisy camera</a></li>
-    <li><a href="#quant"><span class="n">10</span>Quantizing the detector</a></li>
-  </ol></div>
-  <div><p class="ch">Electronics</p><ol>
-    <li><a href="#pcb"><span class="n">11</span>Custom PCBs</a></li>
-  </ol></div>
-</nav></details></div>
-<section class="part" id="suspension">
-  <div class="spec">
-    <p class="of">Part 1 of 11 · On the line</p>
-    <h2>Suspension</h2>
-    <p class="lede">Rescue Line fields have speed bumps, debris and ramps, so the floor under the robot is rarely flat. On a rigid four-wheel frame, a bump under one corner lifts the opposite wheel off the ground. That wheel stops driving, and the robot twists off the line.</p>
-    <p class="lede">Our chassis is two halves joined by a rotating rod that runs along the robot. Each half carries one pair of wheels and can roll about the rod on its own, so each pair follows its own patch of floor and all four tyres can stay in contact. There are no springs. The halves twist to fit the floor instead of bouncing over it.</p>
-    <dl class="facts">
-      <div><dt>Try</dt><dd>Switch to rigid and watch a wheel lift on every one-sided bump. Raise the bump height to make the twist bigger.</dd></div>
-    </dl>
-    <figure class="plate"><div class="crop"><img src="img/underside.webp" alt="Underside of the robot" loading="lazy"></div><figcaption>Underside. Each half carries a pair of wheels, and each wheel has its own STS3032 servo.</figcaption></figure>
-  </div>
-  <div class="demo" id="demo-susp">
-    <div class="demo-head"><span class="demo-title"><span class="demo-kind">Illustration</span> Bump track · side and rear views</span><div class="btns"><button type="button" class="pp">Pause</button></div></div>
-    <canvas role="img" aria-label="Animation: the robot drives over bumps placed under one side at a time. A side view, a view from behind showing the front and rear halves rolling about the rod, and a top view of which wheels touch the floor."></canvas>
-    <div class="controls">
-      <fieldset><legend>Chassis</legend>
-        <label class="chip"><input type="radio" name="s-mode" id="s-on" checked><span>Rotating rod</span></label>
-        <label class="chip"><input type="radio" name="s-mode" id="s-off"><span>Rigid frame</span></label>
-      </fieldset>
-      <label class="rng" for="s-height">Bump height <input type="range" id="s-height" min="2" max="30" step="1" value="14"><output id="s-height-o">14 mm</output></label>
-    </div>
-    <div class="readouts">
-      <div><span class="k">Wheels on the floor</span><span class="v ok" id="s-wheels">4 / 4</span></div>
-      <div><span class="k">Twist between halves</span><span class="v" id="s-twist">0.0°</span></div>
-      <div><span class="k">Time with all four gripping</span><span class="v" id="s-all">100%</span></div>
-    </div>
-  </div>
-</section>
+    <!-- 01 · On-chip detection -->
+    <section class="group" id="detect" aria-labelledby="detect-title">
+      <div class="group-head">
+        <p class="label"><span class="num">01</span> On-chip detection</p>
+        <h2 id="detect-title">Finding victims with an <span class="nowrap">8-bit</span> model on the robot</h2>
+      </div>
+      <div class="cards">
 
-<section class="part" id="debris">
-  <div class="spec">
-    <p class="of">Part 2 of 11</p>
-    <h2>Debris remover</h2>
-    <p class="lede">Rescue Line fields have loose debris lying on the line. If a piece slides under the robot it hides the line from the downward camera. The remover at the very front pushes it aside before the camera gets there.</p>
-     <p class="lede">To push debris, the remover has to ride close to the floor and stay stiff. A blade fixed that low would catch on every bump and ramp edge, and raising it would mean raising the robot. We mounted the remover on two vertical guides. The blade slides up when it meets a bump and drops under its own weight when the floor falls away. The chassis stays low.</p>
-    <dl class="facts">
-      <div><dt>Try</dt><dd>Fix the blade low and it catches on the first bump. Fix it high and it clears the bumps, but debris slides under it.</dd></div>
-      <div><dt>Mount</dt><dd>The two linear guides are mounted upside down. Their blocks are fixed to the robot, and the guide rails are fixed to the remover, so the rails slide up and down with it. The remover moves only vertically, so it doesn't flex sideways when it pushes debris.</dd></div>
-       <div><dt>Also</dt><dd>A conductivity contact built into the pusher closes when it hits something, so the same part is the front bumper in part 3.</dd></div>
-    </dl>
-    <figure class="plate"><div class="crop"><img src="img/front.webp" alt="Front of the robot, low down" loading="lazy"></div><figcaption>Front view. The remover sits low, ahead of everything else.</figcaption></figure>
-  </div>
-  <div class="demo" id="demo-debris">
-    <div class="demo-head"><span class="demo-title"><span class="demo-kind">Illustration</span> Over bumps and ramps · side view</span><div class="btns"><button type="button" class="pp">Pause</button></div></div>
-    <canvas role="img" aria-label="Side-view animation: the robot drives over a bump and a ramp with debris on the floor. On linear guides the blade rides up over each edge and drops back down, pushing every piece of debris. Fixed low, it catches on the bump. Fixed high, debris passes under it."></canvas>
-    <div class="controls">
-      <fieldset><legend>Blade</legend>
-        <label class="chip"><input type="radio" name="d-mode" id="d-guides" checked><span>On linear guides</span></label>
-        <label class="chip"><input type="radio" name="d-mode" id="d-low"><span>Fixed low</span></label>
-        <label class="chip"><input type="radio" name="d-mode" id="d-high"><span>Fixed high</span></label>
-      </fieldset>
-    </div>
-    <div class="readouts">
-      <div><span class="k">Blade</span><span class="v" id="d-lift">Resting</span></div>
-      <div><span class="k">Debris pushed aside</span><span class="v" id="d-aside">0</span></div>
-      <div><span class="k">Went under the blade</span><span class="v" id="d-under">0</span></div>
-      <div><span class="k">Caught on an edge</span><span class="v" id="d-caught">0</span></div>
-    </div>
-  </div>
-</section>
+        <article class="card wide" id="quant">
+          <div class="card-text">
+            <h3>Getting the detector to work in <span class="nowrap">8-bit</span></h3>
+            <dl class="steps">
+              <div><dt>Saw</dt><dd>On the K230D, the converted YOLOv8n found nothing. Its top class score was about 0.0025.</dd></div>
+              <div><dt>Checked</dt><dd>Output shape, camera preprocessing and calibration frames.</dd></div>
+              <div><dt>Compared</dt><dd>The same compiled model in two versions of the PC simulator.</dd></div>
+              <div><dt>Found</dt><dd>nncase 2.9.0 mishandled the box-prediction head. In 2.11.0, the same file produced usable boxes.</dd></div>
+              <div class="step-result"><dt>Result</dt><dd>8-bit weights with 16-bit activations: <strong>3.4 MB</strong> instead of 11.6 MB, and best-box IoU <strong>0.732</strong> against 0.729 for the float model, on 50 validation images.</dd></div>
+            </dl>
+            <details class="experiments">
+              <summary>Earlier experiments</summary>
+              <p>The first detector used anchors to predict boxes. After quantization, its recall at a confidence threshold of 0.05 fell from 0.987 to 0.026. Changing calibration and promoting selected layers to 16-bit kept recall at or below 0.11. Quantization-aware training brought it to 0.276.</p>
+              <p>I switched to YOLOv8n and compared models by the overlap of the highest-scoring box with each labelled object. That is the box the robot uses to steer. My Docker pipeline tests five quantization settings against the float model and ranks their agreement.</p>
+            </details>
+          </div>
+          <div class="demo" id="demo-quant">
+            <div class="demo-head"><span class="demo-title">Quantization tests · 50 validation images</span></div>
+            <div class="controls">
+              <fieldset><legend>Measure</legend>
+                <label class="chip"><input type="radio" name="q-m" id="q-bsi" value="bsi" checked><span>Best-box IoU</span></label>
+                <label class="chip"><input type="radio" name="q-m" id="q-r4" value="r4"><span>Recall, score ≥ 0.4</span></label>
+                <label class="chip"><input type="radio" name="q-m" id="q-r05" value="r05"><span>Recall, score ≥ 0.05</span></label>
+              </fieldset>
+            </div>
+            <div class="qchart" id="q-chart">
+              <div class="qaxis"><span></span><span class="ticks"><span>0</span><span>0.25</span><span>0.5</span><span>0.75</span><span>1</span></span><span></span></div>
+              <div id="q-rows"></div>
+            </div>
+            <p class="qnote" id="q-def">Best-box IoU measures the overlap between each labelled object and the highest-scoring box of its class.</p>
+            <details class="qtable"><summary>Read the test results as a table</summary><div class="tw"><table id="q-table"></table></div></details>
+          </div>
+        </article>
 
-<section class="part" id="touch-tof">
-  <div class="spec">
-    <p class="of">Part 3 of 11</p>
-    <h2>Touch bumper + ToF</h2>
-    <p class="lede">Two ways to sense what is ahead. The debris pusher doubles as the bumper: a conductivity contact built into it closes when it touches an obstacle, and the firmware switches to its drive-around routine, with an SS-01GL lever switch feeling for the obstacle on the way round. VL53L7CX time-of-flight sensors measure distance in an 8 × 8 grid without touching anything, so the robot can read walls and find the way out of the evacuation zone.</p>
-    <dl class="facts">
-      <div><dt>Try</dt><dd>Slide the obstacle to 0 mm to press the bumper. Then switch to the wall and find the opening in the grid.</dd></div>
-      <div><dt>Firmware</dt><dd>Bumper pressed moves <code>LINE_FOLLOW</code> to <code>LINE_OBSTACLE</code>, and it is checked before any camera command. The robot carries four VL53L7CX sensors, each in 8 × 8 mode.</dd></div>
-    </dl>
-    <figure class="plate"><div class="crop"><img src="img/underside.webp" alt="Close view of the front bar from below" loading="lazy"></div><figcaption>From below: the debris pusher across the front, which is also the bumper.</figcaption></figure>
-  </div>
-  <div class="demo" id="demo-tof">
-    <div class="demo-head"><span class="demo-title"><span class="demo-kind">Illustration</span> Feel and measure · top view</span><div class="btns"><button type="button" class="pp">Pause</button></div></div>
-    <canvas role="img" aria-label="Animation: eight ToF rays fan out from the robot toward an obstacle. A grid of 64 zones is coloured by distance."></canvas>
-    <div class="controls">
-      <fieldset><legend>Ahead</legend>
-        <label class="chip"><input type="radio" name="t-mode" id="t-block" value="block" checked><span>Obstacle</span></label>
-        <label class="chip"><input type="radio" name="t-mode" id="t-exit" value="exit"><span>Wall with opening</span></label>
-      </fieldset>
-      <label class="rng" for="t-dist">Distance <input type="range" id="t-dist" min="0" max="500" step="5" value="260"><output id="t-dist-o">260 mm</output></label>
-    </div>
-    <div class="readouts">
-      <div><span class="k">Nearest zone</span><span class="v" id="t-near">260 mm</span></div>
-      <div><span class="k">Bumper</span><span class="v" id="t-bump">Not pressed</span></div>
-      <div><span class="k">Robot state</span><span class="v sm" id="t-state">LINE_FOLLOW</span></div>
-    </div>
-  </div>
-</section>
+        <article class="card" id="ir-camera">
+          <h3>IR camera</h3>
+          <div class="demo" id="demo-ir">
+            <div class="demo-head"><span class="demo-title"><span class="demo-kind">Illustration</span> Lights test · robot's view</span><div class="btns"><button type="button" class="pp">Pause</button></div></div>
+            <div class="cams"><span>Ordinary colour camera</span><span>IR camera, own light</span></div>
+            <canvas role="img" aria-label="Two camera views of the same evacuation zone with a silver ball and a black ball. The colour view changes with the venue lighting. The infrared view stays the same."></canvas>
+            <details class="try">
+              <summary>Try it: change the venue lighting</summary>
+              <div class="controls">
+                <label class="rng" for="i-light">Venue light <input type="range" id="i-light" min="0" max="100" step="1" value="50"><output id="i-light-o">Normal</output></label>
+                <fieldset><legend>Add</legend>
+                  <label class="chip"><input type="checkbox" id="i-sun"><span>Sun patch</span></label>
+                  <label class="chip"><input type="checkbox" id="i-wall"><span>Wall lights</span></label>
+                </fieldset>
+              </div>
+              <div class="readouts">
+                <div><span class="k">Colour camera finds</span><span class="v" id="i-vis">2 of 2</span></div>
+                <div><span class="k">IR camera finds</span><span class="v ok" id="i-ir">2 of 2</span></div>
+                <div><span class="k">False alarms, colour camera</span><span class="v" id="i-false">0</span></div>
+              </div>
+            </details>
+          </div>
+          <p>Every venue lights the rescue zone differently. Our camera sees in infrared, lit by the robot’s own IR LEDs with exposure locked, so its picture changes less from hall to hall.</p>
+        </article>
 
-<section class="part" id="slope">
-  <div class="spec">
-    <p class="of">Part 4 of 11</p>
-    <h2>Low centre of mass</h2>
-    <p><a href="/faten/slope/">Explore how motor power changes the turning point on a slope →</a></p>
-    <p class="lede">On a ramp, weight shifts to the downhill wheels. The higher the weight sits, the bigger the shift, until the uphill wheels go light and the robot tips. We lowered the centre of mass by building each drive servo into its wheel, at axle height. That also clears the space between the wheels, so the boards sit low too.</p>
-    <p class="lede">Each wheel is two printed shells. The inner shell is bolted to the chassis and holds the servo. The outer shell carries the tyre and spins around the inner one on a ring of balls, so the two shells work together as one large custom bearing. The servo horn turns the outer shell, and the bearing carries the robot's weight.</p>
-    <dl class="facts">
-      <div><dt>Try</dt><dd>In the cutaway, compare the weight path with the drive path. On the ramp, set the simulated ramp to 25° and compare servos in the wheels with everything stacked on top.</dd></div>
-      <div><dt>Hardware</dt><dd>Four Feetech <code>STS3032</code> servos, one inside each wheel, on a 1 Mbps serial bus.</dd></div>
-    </dl>
-    <figure class="plate"><div class="crop"><img src="img/iso-front.webp" alt="Close view of one wheel: blue tyre on an orange hub" loading="lazy"></div><figcaption>The orange face is the outer shell. The servo is hidden behind it, inside the wheel.</figcaption></figure>
-  </div>
-  <div class="demos">
-  <div class="demo" id="demo-wheel">
-    <div class="demo-head"><span class="demo-title"><span class="demo-kind">Illustration</span> In-wheel servo · cutaway</span><div class="btns"><button type="button" class="pp">Pause</button></div></div>
-    <div class="cams"><span>Cut through the axle</span><span>Outer face cut away</span></div>
-    <canvas role="img" aria-label="Cutaway of one wheel. On the left, a cut through the axle shows the chassis, the fixed inner shell holding the servo, a ring of balls, the outer shell and the tyre. On the right, with the outer face cut away, the outer shell, tyre and servo horn turn while the inner shell and servo body stay still."></canvas>
-    <div class="key">
-      <div><p>Fixed to the chassis · hatched</p><ol><li><b>1</b>Chassis</li><li><b>2</b>Inner shell</li><li><b>3</b>STS3032 servo body</li></ol></div>
-      <div><p>Turns with the wheel</p><ol><li><b>4</b>Balls, at about half speed</li><li><b>5</b>Outer shell</li><li><b>6</b>Tyre</li><li><b>7</b>Servo horn</li></ol></div>
-    </div>
-    <div class="controls">
-      <fieldset><legend>Follow</legend>
-        <label class="chip"><input type="radio" name="w-mode" id="w-weight" checked><span>Weight</span></label>
-        <label class="chip"><input type="radio" name="w-mode" id="w-drive"><span>Turning force</span></label>
-      </fieldset>
-    </div>
-    <div class="readouts">
-      <div><span class="k">Path</span><span class="v sm" id="w-path">chassis → inner shell → balls → outer shell → tyre → floor</span></div>
-      <div><span class="k">Wheel turns</span><span class="v" id="w-turns">0.00</span></div>
-      <div><span class="k">Ball ring turns</span><span class="v" id="w-balls">0.00</span></div>
-    </div>
-  </div>
-  <div class="demo" id="demo-slope">
-    <div class="demo-head"><span class="demo-title"><span class="demo-kind">Illustration</span> Ramp test · side view</span><div class="btns"><button type="button" class="pp">Pause</button></div></div>
-    <canvas role="img" aria-label="Animation: the robot sits on a ramp that tilts. A plumb line drops from its centre of mass to the ramp."></canvas>
-    <div class="controls">
-      <fieldset><legend>Centre of mass</legend>
-        <label class="chip"><input type="radio" name="c-mode" id="c-low" checked><span>Servos in wheels</span></label>
-        <label class="chip"><input type="radio" name="c-mode" id="c-high"><span>Stacked on top</span></label>
-      </fieldset>
-      <label class="rng" for="c-ang">Ramp <input type="range" id="c-ang" min="0" max="45" step="1" value="25"><output id="c-ang-o">25°</output></label>
-    </div>
-    <div class="readouts">
-      <div><span class="k">Weight on uphill wheels</span><span class="v" id="c-share">39%</span></div>
-      <div><span class="k">Would tip at</span><span class="v" id="c-tip">65°</span></div>
-      <div><span class="k">Status</span><span class="v" id="c-status">Planted</span></div>
-    </div>
-  </div>
-  </div>
-</section>
+        <article class="card" id="ai">
+          <h3>Two detectors</h3>
+          <div class="demo" id="demo-ai">
+            <div class="demo-head"><span class="demo-title"><span class="demo-kind">Illustration</span> What the model sees</span><div class="btns"><button type="button" class="pp">Pause</button></div></div>
+            <div class="ai-body">
+              <canvas role="img" aria-label="Grayscale camera frame with detection boxes drawn around the victims or the corners."></canvas>
+              <div class="uart"><h4>Sent to the Teensy</h4><ol id="a-uart"></ol></div>
+            </div>
+            <details class="try">
+              <summary>Try it: move the confidence threshold</summary>
+              <div class="controls">
+                <fieldset><legend>Model</legend>
+                  <label class="chip"><input type="radio" name="a-model" id="a-victims" value="victims" checked><span>Victims</span></label>
+                  <label class="chip"><input type="radio" name="a-model" id="a-corners" value="corners"><span>Corners</span></label>
+                </fieldset>
+                <label class="rng" for="a-thr">Confidence threshold <input type="range" id="a-thr" min="0.05" max="0.9" step="0.05" value="0.3"><output id="a-thr-o">0.30</output></label>
+              </div>
+              <div class="readouts">
+                <div><span class="k">Boxes sent</span><span class="v" id="a-sent">3</span></div>
+                <div><span class="k">False alarms sent</span><span class="v" id="a-false">0</span></div>
+                <div><span class="k">Real targets dropped</span><span class="v" id="a-missed">0</span></div>
+              </div>
+            </details>
+          </div>
+          <p>Two YOLOv8n models run on every camera frame: one finds victims, the other the coloured corners. Only boxes scoring above 0.30 go to the Teensy.</p>
+          <p class="result">Trained on 1,607 annotated images: 1,158 of victims and 449 of corners.</p>
+        </article>
 
-<section class="part" id="ir-camera">
-  <div class="spec">
-    <p class="of">Part 5 of 11 · Evacuation zone</p>
-    <h2>IR camera</h2>
-    <p class="lede">Evacuation zones now have lights mounted on their walls, and every venue adds its own: dim halls, spotlights, sun through a window. A colour camera's picture changes with all of it, and a model trained in one hall struggles in the next. The evacuation camera sees in infrared, lit by the robot's own infrared LEDs with exposure locked. The wall lights give off little infrared. Lighting the victims ourselves reduces the change between venues.</p>
-    <dl class="facts">
-      <div><dt>Try</dt><dd>Drag the light from dim to harsh, then switch on the wall lights and the sun patch. Count the victims each camera still finds.</dd></div>
-      <div><dt>Hardware</dt><dd>GC2093 camera on the K230D, lit by two XP20 infrared LEDs on star boards. Exposure fixed at 8000 µs, gain 0 dB, auto white balance off, grayscale 640 × 480 frames.</dd></div>
-    </dl>
-    <figure class="plate"><div class="crop"><img src="img/front.webp" alt="Front camera lens with an LED on each side" loading="lazy"></div><figcaption>The evacuation camera, with an infrared LED on each side of the lens.</figcaption></figure>
-  </div>
-  <div class="demo" id="demo-ir">
-    <div class="demo-head"><span class="demo-title"><span class="demo-kind">Illustration</span> Lights test · robot's view</span><div class="btns"><button type="button" class="pp">Pause</button></div></div>
-    <div class="cams"><span>Ordinary colour camera</span><span>IR camera, own light</span></div>
-    <canvas role="img" aria-label="Two camera views of the same evacuation zone with a silver ball and a black ball. The colour view changes with the venue lighting. The infrared view stays the same."></canvas>
-    <div class="controls">
-      <label class="rng" for="i-light">Venue light <input type="range" id="i-light" min="0" max="100" step="1" value="50"><output id="i-light-o">Normal</output></label>
-      <fieldset><legend>Add</legend>
-        <label class="chip"><input type="checkbox" id="i-sun"><span>Sun patch</span></label>
-        <label class="chip"><input type="checkbox" id="i-wall"><span>Wall lights</span></label>
-      </fieldset>
-    </div>
-    <div class="readouts">
-      <div><span class="k">Colour camera finds</span><span class="v" id="i-vis">2 of 2</span></div>
-      <div><span class="k">IR camera finds</span><span class="v ok" id="i-ir">2 of 2</span></div>
-      <div><span class="k">False alarms, colour camera</span><span class="v" id="i-false">0</span></div>
-    </div>
-  </div>
-</section>
+      </div>
+    </section>
 
-<section class="part" id="ai">
-  <div class="spec">
-    <p class="of">Part 6 of 11</p>
-    <h2>AI victim detection</h2>
-    <p class="lede">A Sipeed K230D Zero runs a YOLOv8n model on every camera frame and sends the boxes it finds to the Teensy. One model finds victims. A second one finds the coloured corners. The detector sends only boxes above a confidence threshold. Raise it and the robot can miss distant victims. Lower it and glare can pass as a victim.</p>
-    <dl class="facts">
-      <div><dt>Try</dt><dd>In this animation, drop the threshold below 0.25 and a patch of glare becomes a victim. Raise it past 0.60 and a real one far away is lost.</dd></div>
-      <div><dt>Firmware</dt><dd>Classes <code>Live</code> <code>Dead</code> <code>Point</code> and <code>Green</code> <code>Red</code>. Threshold 0.30, up to 16 boxes per frame, UART at 115200 baud.</dd></div>
-    </dl>
-    <figure class="plate"><div class="crop"><img src="img/iso-front.webp" alt="Camera and processor boards at the front of the robot" loading="lazy"></div><figcaption>Camera and boards at the front of the robot.</figcaption></figure>
-  </div>
-  <div class="demo" id="demo-ai">
-    <div class="demo-head"><span class="demo-title"><span class="demo-kind">Illustration</span> What the model sees</span><div class="btns"><button type="button" class="pp">Pause</button></div></div>
-    <div class="ai-body">
-      <canvas role="img" aria-label="Grayscale camera frame with detection boxes drawn around the victims or the corners."></canvas>
-      <div class="uart"><h4>Sent to the Teensy</h4><ol id="a-uart"></ol></div>
-    </div>
-    <div class="controls">
-      <fieldset><legend>Model</legend>
-        <label class="chip"><input type="radio" name="a-model" id="a-victims" value="victims" checked><span>Victims</span></label>
-        <label class="chip"><input type="radio" name="a-model" id="a-corners" value="corners"><span>Corners</span></label>
-      </fieldset>
-      <label class="rng" for="a-thr">Confidence threshold <input type="range" id="a-thr" min="0.05" max="0.9" step="0.05" value="0.3"><output id="a-thr-o">0.30</output></label>
-    </div>
-    <div class="readouts">
-      <div><span class="k">Boxes sent</span><span class="v" id="a-sent">3</span></div>
-      <div><span class="k">False alarms sent</span><span class="v" id="a-false">0</span></div>
-      <div><span class="k">Real targets dropped</span><span class="v" id="a-missed">0</span></div>
-    </div>
-  </div>
-</section>
+    <!-- 02 · Consistent driving -->
+    <section class="group" id="drive" aria-labelledby="drive-title">
+      <div class="group-head">
+        <p class="label"><span class="num">02</span> Consistent driving</p>
+        <h2 id="drive-title">Steady on bumps, debris and ramps</h2>
+      </div>
+      <div class="cards">
 
-<section class="part" id="arm">
-  <div class="spec">
-    <p class="of">Part 7 of 11</p>
-    <h2>Arm + grippers</h2>
-    <p class="lede">Two grippers on one lifting arm carry three victims in a single trip. The left side holds two by dropping the first into a bucket. The right side holds one. Live victims go left first and the single dead victim goes right. After each grab the robot checks the ball has gone from the camera view before it counts it, and a conductivity sensor in each claw tells live from dead: silver live victims conduct, black dead ones don't.</p>
-    <dl class="facts">
-      <div><dt>Try</dt><dd>Step through it one move at a time and read the firmware call under the picture.</dd></div>
-      <div><dt>Firmware</dt><dd><code>liftDown()</code> <code>grabLeft()</code> <code>store()</code> <code>liftCarry()</code> <code>releaseLive()</code> <code>releaseDead()</code></dd></div>
-    </dl>
-    <figure class="plate"><div class="crop"><img src="img/iso-rear.webp" alt="Two gripper rings on top of the robot" loading="lazy"></div><figcaption>The two rings are the grippers. HS-45HB servos close them and a KRS-3301 servo lifts the arm.</figcaption></figure>
-  </div>
-  <div class="demo" id="demo-arm">
-    <div class="demo-head"><span class="demo-title"><span class="demo-kind">Illustration</span> Grab, carry, drop · top view</span><div class="btns"><button type="button" id="m-next">Next step</button><button type="button" id="m-reset">Restart</button><button type="button" class="pp">Pause</button></div></div>
-    <canvas role="img" aria-label="Animation: the robot collects two silver balls and one black ball in the evacuation zone, then drops the silver ones in the green corner and the black one in the red corner."></canvas>
-    <div class="readouts">
-      <div><span class="k">Step</span><span class="v sm" id="m-step">EVAC_SEARCH</span></div>
-      <div><span class="k">Holding</span><span class="v sm" id="m-held">left 0/2 · right 0/1</span></div>
-      <div><span class="k">Delivered</span><span class="v sm" id="m-done">live 0/2 · dead 0/1</span></div>
-    </div>
-  </div>
-</section>
+        <article class="card" id="suspension">
+          <h3>Suspension</h3>
+          <div class="demo" id="demo-susp">
+            <div class="demo-head"><span class="demo-title"><span class="demo-kind">Illustration</span> Bump track · side and rear views</span><div class="btns"><button type="button" class="pp">Pause</button></div></div>
+            <canvas role="img" aria-label="Animation: the robot drives over bumps placed under one side at a time. A side view, a view from behind showing the front and rear halves rolling about the rod, and a top view of which wheels touch the floor."></canvas>
+            <details class="try">
+              <summary>Try it: switch to a rigid frame</summary>
+              <div class="controls">
+                <fieldset><legend>Chassis</legend>
+                  <label class="chip"><input type="radio" name="s-mode" id="s-on" checked><span>Rotating rod</span></label>
+                  <label class="chip"><input type="radio" name="s-mode" id="s-off"><span>Rigid frame</span></label>
+                </fieldset>
+                <label class="rng" for="s-height">Bump height <input type="range" id="s-height" min="2" max="30" step="1" value="14"><output id="s-height-o">14 mm</output></label>
+              </div>
+              <div class="readouts">
+                <div><span class="k">Wheels on the floor</span><span class="v ok" id="s-wheels">4 / 4</span></div>
+                <div><span class="k">Twist between halves</span><span class="v" id="s-twist">0.0°</span></div>
+                <div><span class="k">Time with all four gripping</span><span class="v" id="s-all">100%</span></div>
+              </div>
+            </details>
+          </div>
+          <p>A bump under one corner of a rigid frame lifts the opposite wheel off the floor. Our chassis is two halves that roll about one rod, so all four tires keep driving.</p>
+        </article>
 
-<section class="part" id="system">
-  <div class="spec">
-    <p class="of">Part 8 of 11 · Software</p>
-    <h2>Three processors, one loop</h2>
-    <p class="lede">The robot splits its work across three chips so the control loop never waits on pixels. An ESP32-S3 reads the line camera and boils each frame down to a few bytes. A K230D runs the neural network and sends back boxes. A Teensy 4.1 fuses those messages with its own sensors, picks a behaviour and drives the wheels. It never touches an image.</p>
-    <dl class="facts">
-      <div><dt>Layers</dt><dd>The Teensy firmware has five layers, <code>state_machine</code> → <code>actions</code> → <code>processing</code> → <code>sensors</code> → <code>drivers</code>, and calls only go downward. Each behaviour is one file pair.</dd></div>
-      <div><dt>Wheels</dt><dd>All four wheel servos are set in one SYNC WRITE frame from a 9 ms timer interrupt, so the main loop can keep processing sensor input.</dd></div>
-      <div><dt>Line vision</dt><dd>The ESP32-S3 samples a closed loop in the 160 × 120 frame: a bottom edge, two slanted sides and an arc across the top. Where the black line crosses that loop it finds an <b>IN</b> point (where the line enters, near the robot) and an <b>OUT</b> point (top first, then the sides, closest to centre). The error byte is 127 plus the IN→OUT angle ×1.1, plus how far the line sits off-centre. If the OUT point is low on a side (a tight turn), the angle counts double, the offset is dropped, and a flag tells the Teensy to slow down.</dd></div>
-      <div><dt>Steering</dt><dd>The Teensy maps the byte to an error of ±200 and runs PD (on flat ground Kp 1.7, Kd 1.4). Each side is the base speed ± that correction, capped between −70 and the base, so the outer wheel never speeds up and the inner wheel can reverse. Base is 70 on flat ground and 10 in a tight turn. Past 17° of tilt, the IMU switches to softer gains (Kp 0.85, Kd 0.65) and slower bases for ramps and side slopes.</dd></div>
-    </dl>
-  </div>
-  <div class="demos">
-  <div class="demo" id="demo-sys">
-    <div class="demo-head"><span class="demo-title"><span class="demo-kind">Illustration</span> Packet inspector</span><div class="btns"><button type="button" class="pp">Pause</button></div></div>
-    <canvas role="img" aria-label="Diagram of the three processors. The ESP32-S3 line camera and the K230D send packets into the Teensy 4.1, whose five firmware layers are shown. The Teensy sends packets out to the four wheel servos and the arm."></canvas>
-    <div class="controls">
-      <fieldset><legend>Link</legend>
-        <label class="chip"><input type="radio" name="p-link" id="p-xiao" checked><span>Line camera</span></label>
-        <label class="chip"><input type="radio" name="p-link" id="p-k230"><span>AI chip</span></label>
-        <label class="chip"><input type="radio" name="p-link" id="p-sts"><span>Wheel servos</span></label>
-      </fieldset>
-    </div>
-    <p class="demo-note">Servo IDs and acceleration bytes are illustrative.</p>
-    <div class="bytes" id="p-bytes"><div class="fld kh"><div class="bs"><span>FF</span></div><small>start</small></div><div class="fld km"><div class="bs"><span>02</span></div><small>register 0x02, line position</small></div><div class="fld kd"><div class="bs"><span>7F</span></div><small>127, centred on the line</small></div></div>
-    <div class="readouts">
-      <div><span class="k">Frame</span><span class="v" id="p-len">3 bytes</span></div>
-      <div><span class="k">Time on the wire</span><span class="v" id="p-time">7.5 µs</span></div>
-      <div><span class="k">Sent</span><span class="v sm" id="p-every">every camera frame, at 4 Mbps</span></div>
-    </div>
-  </div>
+        <article class="card" id="tires">
+          <h3>Tires</h3>
+          <img class="photo" src="img/tires.webp" width="960" height="600" loading="lazy" alt="Seven tire rings on a desk, two blue and five white, in different widths.">
+          <p>I made our tires and tested several versions. [What changed between versions, and what it fixed.]</p>
+        </article>
 
-  <div class="demo" id="demo-lf">
-    <div class="demo-head"><span class="demo-title"><span class="demo-kind">Illustration</span> Line following · camera to wheels</span><div class="btns"><button type="button" class="pp">Pause</button></div></div>
-    <canvas role="img" aria-label="Line-following simulation. Left: the robot from above following a black line with a sharp corner, curves and a wave; a dashed outline shows the arc-shaped region the line camera scans. Right: the 160 by 120 camera frame with the scan loop, the IN point where the line enters, the OUT point the robot steers toward, and the arrow between them that sets the error byte."></canvas>
-    <p class="demo-note">Camera scale, wheel speed and track are illustrative. This example uses a simplified rule to pick the line’s entry point.</p>
-    <div class="controls">
-      <fieldset><legend>Speed</legend>
-        <label class="chip"><input type="radio" name="lf-speed" id="lf-real" checked><span>Real time</span></label>
-        <label class="chip"><input type="radio" name="lf-speed" id="lf-slow"><span>Slowed 4×</span></label>
-      </fieldset>
-    </div>
-    <div class="readouts">
-      <div><span class="k">Error byte · 127 = centred</span><span class="v" id="lf-err">127</span></div>
-      <div><span class="k">IN → OUT angle</span><span class="v" id="lf-ang">+0°</span></div>
-      <div><span class="k">Wheels L / R</span><span class="v" id="lf-lr">70 / 70</span></div>
-      <div><span class="k">Base speed</span><span class="v" id="lf-base">70</span></div>
-    </div>
-  </div>
-  </div>
-</section>
+        <article class="card" id="in-wheel">
+          <h3>In-wheel servos</h3>
+          <div class="demo" id="demo-wheel">
+            <div class="demo-head"><span class="demo-title"><span class="demo-kind">Illustration</span> In-wheel servo · cutaway</span><div class="btns"><button type="button" class="pp">Pause</button></div></div>
+            <div class="cams"><span>Cut through the axle</span><span>Outer face cut away</span></div>
+            <canvas role="img" aria-label="Cutaway of one wheel. On the left, a cut through the axle shows the chassis, the fixed inner shell holding the servo, a ring of balls, the outer shell and the tyre. On the right, with the outer face cut away, the outer shell, tyre and servo horn turn while the inner shell and servo body stay still."></canvas>
+            <details class="try">
+              <summary>Try it: follow the weight, then tilt a ramp</summary>
+              <div class="key">
+                <div><p>Fixed to the chassis · hatched</p><ol><li><b>1</b>Chassis</li><li><b>2</b>Inner shell</li><li><b>3</b>STS3032 servo body</li></ol></div>
+                <div><p>Turns with the wheel</p><ol><li><b>4</b>Balls, at about half speed</li><li><b>5</b>Outer shell</li><li><b>6</b>Tyre</li><li><b>7</b>Servo horn</li></ol></div>
+              </div>
+              <div class="controls">
+                <fieldset><legend>Follow</legend>
+                  <label class="chip"><input type="radio" name="w-mode" id="w-weight" checked><span>Weight</span></label>
+                  <label class="chip"><input type="radio" name="w-mode" id="w-drive"><span>Turning force</span></label>
+                </fieldset>
+              </div>
+              <div class="readouts">
+                <div><span class="k">Path</span><span class="v sm" id="w-path">chassis → inner shell → balls → outer shell → tyre → floor</span></div>
+                <div><span class="k">Wheel turns</span><span class="v" id="w-turns">0.00</span></div>
+                <div><span class="k">Ball ring turns</span><span class="v" id="w-balls">0.00</span></div>
+              </div>
+              <div class="demo nested" id="demo-slope">
+                <div class="demo-head"><span class="demo-title"><span class="demo-kind">Illustration</span> Ramp test · side view</span><div class="btns"><button type="button" class="pp">Pause</button></div></div>
+                <canvas role="img" aria-label="Animation: the robot sits on a ramp that tilts. A plumb line drops from its centre of mass to the ramp."></canvas>
+                <div class="controls">
+                  <fieldset><legend>Centre of mass</legend>
+                    <label class="chip"><input type="radio" name="c-mode" id="c-low" checked><span>Servos in wheels</span></label>
+                    <label class="chip"><input type="radio" name="c-mode" id="c-high"><span>Stacked on top</span></label>
+                  </fieldset>
+                  <label class="rng" for="c-ang">Ramp <input type="range" id="c-ang" min="0" max="45" step="1" value="25"><output id="c-ang-o">25°</output></label>
+                </div>
+                <div class="readouts">
+                  <div><span class="k">Weight on uphill wheels</span><span class="v" id="c-share">39%</span></div>
+                  <div><span class="k">Would tip at</span><span class="v" id="c-tip">65°</span></div>
+                  <div><span class="k">Status</span><span class="v" id="c-status">Planted</span></div>
+                </div>
+              </div>
+            </details>
+          </div>
+          <p>Each drive servo sits inside its wheel, at axle height, so the robot’s weight stays low on ramps. Two printed shells and a ring of balls make one large bearing.</p>
+        </article>
 
-<section class="part" id="filter">
-  <div class="spec">
-    <p class="of">Part 9 of 11</p>
-    <h2>Trusting a noisy camera</h2>
-    <p class="lede">One camera frame can lie: motion blur, glare, a shadow across a green square. So the Teensy never acts on a single frame. Each frame's feature byte goes into a 15-frame ring buffer at 50 Hz, and a command fires only when one feature collects enough votes. Moves that are costly to get wrong need more votes. Red, which stops the robot, needs 5. A green turn needs 4. A lost line needs only 3, because waiting too long there costs more.</p>
-    <dl class="facts">
-      <div><dt>Thresholds</dt><dd>Red 5 · silver (evacuation entrance) 4 · green left or right 4 · black intersection 5 · line lost 3. A U-turn fires when both greens build up together: 5 + 2, or 3 + 3. When several are met at once, red wins, then silver, U-turn, green, intersection and line lost.</dd></div>
-      <div><dt>Then</dt><dd>The command picks the behaviour. Green turns run inside <code>LINE_FOLLOW</code>. Red goes to <code>STALLED_RED</code>, silver to <code>EVAC_ENTRY</code>, and a lost line to <code>LINE_GAP</code>.</dd></div>
-      <div id="v-try"><dt>Try</dt><dd>Watch the course go by: green squares left, right and on both sides, a gap, silver tape and the red tile. Then raise the bad frames. Glitches land in the buffer, but a single bad frame never reaches a threshold.</dd></div>
-    </dl>
-  </div>
-  <div class="demo" id="demo-vote">
-    <div class="demo-head"><span class="demo-title"><span class="demo-kind">Illustration</span> Command filter · slowed 5×</span><div class="btns"><button type="button" class="pp">Pause</button></div></div>
-    <canvas role="img" aria-label="Animation: a line course scrolls under the camera, with green squares on the left, right and both sides, a gap, silver tape and a red tile. Each frame read on the scan row is written into a 15-slot ring buffer, shown as an array with a write head that wraps around. Vote counts are compared with each threshold, and the robot state changes when one is reached."></canvas>
-    <div class="controls">
+        <article class="card" id="slope">
+          <h3>Slope power model</h3>
+          <a class="photo-link" href="/faten/slope/" tabindex="-1" aria-hidden="true"><img class="photo" src="/media/home/slope-model.webp" width="800" height="500" loading="lazy" alt="Simulated wheel loads and the turning point of the robot on a tilted plane."></a>
+          <p>On a slope, weight shifts to the downhill tires and moves the point the robot turns around. I wrote a model that uses tilt to set each motor’s power.</p>
+          <p class="result">In field tests, the robot followed the line smoothly on slopes.</p>
+          <p class="more"><a href="/faten/slope/">Open the interactive model →</a></p>
+        </article>
 
-      <label class="rng" for="v-noise">Bad frames <input type="range" id="v-noise" min="0" max="60" step="5" value="20"><output id="v-noise-o">20%</output></label>
-    </div>
-    <div class="readouts">
-      <div><span class="k">Last command</span><span class="v sm" id="v-cmd">none yet</span></div>
-      <div><span class="k">Robot state</span><span class="v sm" id="v-state">LINE_FOLLOW</span></div>
-      <div><span class="k">Wrong commands fired</span><span class="v ok" id="v-wrong">0</span></div>
-    </div>
-  </div>
-</section>
+      </div>
+    </section>
 
-<section class="part" id="pcb">
-  <div class="spec">
-    <p class="of">Part 11 of 11 · Electronics</p>
-    <h2>Custom PCBs</h2>
-    <p class="lede">We designed the boards and sent the layouts for fabrication. A power board takes the battery in through an XT30 connector and gives two separately regulated 5 V outputs. A breakout board carries the Teensy 4.1 and every connector the robot needs. Custom LED boards light the line camera so its picture doesn't depend on the room.</p>
-    <dl class="facts">
-      <div><dt>Boards</dt><dd>Power management · Teensy 4.1 breakout · two white LED boards for the line camera · ToF sensor breakout</dd></div>
-      <div><dt>Servo bus</dt><dd>The four STS3032 wheel servos share one 1 Mbps half-duplex wire. A 74HCT126 tri-state buffer lets the Teensy's transmit and receive pins share it.</dd></div>
-      <div><dt>Power</dt><dd>A 2-cell 6.4 V LiFePO4 pack from Keeppower, with a protection circuit designed for this robot.</dd></div>
-      <div><dt>Process</dt><dd>Designed in KiCad, later in EasyEDA, and fabricated by JLCPCB. New boards are bench-checked before assembly: power rails, the servo bus and every sensor header.</dd></div>
-    </dl>
-  </div>
+    <!-- 03 · Control software -->
+    <section class="group" id="software" aria-labelledby="software-title">
+      <div class="group-head">
+        <p class="label"><span class="num">03</span> Control software</p>
+        <h2 id="software-title">A control loop that never waits on pixels</h2>
+      </div>
+      <div class="cards">
 
-  <figure class="demo mapfig">
-    <div class="demo-head"><span class="demo-title">Electronics map</span><a href="img/electronics-map.jpg">Open full size</a></div>
-    <img src="img/electronics-map.jpg" width="1800" height="871" loading="lazy" alt="Diagram of the robot's electronics: the battery, power PCB, Teensy 4.1 breakout, ESP32-S3 line camera, K230D with its GC2093 infrared camera, infrared and white LED boards, wheel and arm servos, ToF sensors, IMU, lever switch and conductivity sensors, joined by power, UART, I²C, digital and analog lines.">
-    <figcaption>Every board and sensor on the robot and how they connect. Black lines carry power, orange UART, green I²C, violet digital signals and blue analog.</figcaption>
-  </figure>
-</section>
+        <article class="card wide" id="system">
+          <div class="card-text">
+            <h3>Three processors, one loop</h3>
+            <p>An ESP32-S3 reads the line camera and boils each frame down to a few bytes. A K230D runs the detector and sends boxes. A Teensy 4.1 fuses both with its own sensors and drives the wheels. It never touches an image.</p>
+            <p class="fine">The Teensy firmware has five layers, and calls only go downward.</p>
+          </div>
+          <div class="demo" id="demo-sys">
+            <div class="demo-head"><span class="demo-title"><span class="demo-kind">Illustration</span> Packet inspector</span><div class="btns"><button type="button" class="pp">Pause</button></div></div>
+            <canvas role="img" aria-label="Diagram of the three processors. The ESP32-S3 line camera and the K230D send packets into the Teensy 4.1, whose five firmware layers are shown. The Teensy sends packets out to the four wheel servos and the arm."></canvas>
+            <details class="try">
+              <summary>Try it: read the bytes on each link</summary>
+              <div class="controls">
+                <fieldset><legend>Link</legend>
+                  <label class="chip"><input type="radio" name="p-link" id="p-xiao" checked><span>Line camera</span></label>
+                  <label class="chip"><input type="radio" name="p-link" id="p-k230"><span>AI chip</span></label>
+                  <label class="chip"><input type="radio" name="p-link" id="p-sts"><span>Wheel servos</span></label>
+                </fieldset>
+              </div>
+              <p class="demo-note">Servo IDs and acceleration bytes are illustrative.</p>
+              <div class="bytes" id="p-bytes"><div class="fld kh"><div class="bs"><span>FF</span></div><small>start</small></div><div class="fld km"><div class="bs"><span>02</span></div><small>register 0x02, line position</small></div><div class="fld kd"><div class="bs"><span>7F</span></div><small>127, centred on the line</small></div></div>
+              <div class="readouts">
+                <div><span class="k">Frame</span><span class="v" id="p-len">3 bytes</span></div>
+                <div><span class="k">Time on the wire</span><span class="v" id="p-time">7.5 µs</span></div>
+                <div><span class="k">Sent</span><span class="v sm" id="p-every">every camera frame, at 4 Mbps</span></div>
+              </div>
+            </details>
+          </div>
+        </article>
+
+        <article class="card" id="line">
+          <h3>Line following</h3>
+          <div class="demo" id="demo-lf">
+            <div class="demo-head"><span class="demo-title"><span class="demo-kind">Illustration</span> Line following · camera to wheels</span><div class="btns"><button type="button" class="pp">Pause</button></div></div>
+            <canvas role="img" aria-label="Line-following simulation. Left: the robot from above following a black line with a sharp corner, curves and a wave; a dashed outline shows the arc-shaped region the line camera scans. Right: the 160 by 120 camera frame with the scan loop, the IN point where the line enters, the OUT point the robot steers toward, and the arrow between them that sets the error byte."></canvas>
+            <details class="try">
+              <summary>Try it: slow it down</summary>
+              <div class="controls">
+                <fieldset><legend>Speed</legend>
+                  <label class="chip"><input type="radio" name="lf-speed" id="lf-real" checked><span>Real time</span></label>
+                  <label class="chip"><input type="radio" name="lf-speed" id="lf-slow"><span>Slowed 4×</span></label>
+                </fieldset>
+              </div>
+              <div class="readouts">
+                <div><span class="k">Error byte · 127 = centred</span><span class="v" id="lf-err">127</span></div>
+                <div><span class="k">IN → OUT angle</span><span class="v" id="lf-ang">+0°</span></div>
+                <div><span class="k">Wheels L / R</span><span class="v" id="lf-lr">70 / 70</span></div>
+                <div><span class="k">Base speed</span><span class="v" id="lf-base">70</span></div>
+              </div>
+              <p class="demo-note">Camera scale, wheel speed and track are illustrative. This example uses a simplified rule to pick the line’s entry point.</p>
+            </details>
+          </div>
+          <p>The line camera finds where the line enters and leaves a scan loop, then sends one error byte. The Teensy steers with PD, slows for tight turns and softens its gains past 17° of tilt.</p>
+        </article>
+
+        <article class="card" id="filter">
+          <h3>Trusting a noisy camera</h3>
+          <div class="demo" id="demo-vote">
+            <div class="demo-head"><span class="demo-title"><span class="demo-kind">Illustration</span> Command filter · slowed 5×</span><div class="btns"><button type="button" class="pp">Pause</button></div></div>
+            <canvas role="img" aria-label="Animation: a line course scrolls under the camera, with green squares on the left, right and both sides, a gap, silver tape and a red tile. Each frame read on the scan row is written into a 15-slot ring buffer, shown as an array with a write head that wraps around. Vote counts are compared with each threshold, and the robot state changes when one is reached."></canvas>
+            <details class="try">
+              <summary>Try it: add bad frames</summary>
+              <div class="controls">
+                <label class="rng" for="v-noise">Bad frames <input type="range" id="v-noise" min="0" max="60" step="5" value="20"><output id="v-noise-o">20%</output></label>
+              </div>
+              <div class="readouts">
+                <div><span class="k">Last command</span><span class="v sm" id="v-cmd">none yet</span></div>
+                <div><span class="k">Robot state</span><span class="v sm" id="v-state">LINE_FOLLOW</span></div>
+                <div><span class="k">Wrong commands fired</span><span class="v ok" id="v-wrong">0</span></div>
+              </div>
+            </details>
+          </div>
+          <p>One frame can lie: blur, glare, a shadow across a green square. The Teensy acts only when a feature collects enough votes in a 15-frame buffer. Costly moves need more: red 5, green 4, a lost line 3.</p>
+        </article>
+
+      </div>
+    </section>
+
+    <!-- 04 · Custom hardware -->
+    <section class="group" id="hardware" aria-labelledby="hardware-title">
+      <div class="group-head">
+        <p class="label"><span class="num">04</span> Custom hardware</p>
+        <h2 id="hardware-title">Boards and mechanisms we designed and built</h2>
+      </div>
+      <div class="cards">
+
+        <article class="card wide" id="pcb">
+          <div class="card-text">
+            <h3>Custom PCBs</h3>
+            <p>A power board takes the battery in through an XT30 connector and gives two separately regulated 5 V outputs. A breakout carries the Teensy 4.1 and every connector. LED boards light the line camera. The four wheel servos share one 1 Mbps half-duplex wire through a 74HCT126 buffer.</p>
+            <p>Joshua designed the first boards. I reworked and finished them for RoboCup 2026.</p>
+            <p class="fine">Designed in KiCad, later in EasyEDA, and fabricated by JLCPCB. New boards are bench-checked before assembly.</p>
+          </div>
+          <img class="photo" src="img/pcb.webp" loading="lazy" alt="[Describe the PCB photo.]">
+          <figure class="mapfig">
+            <img src="img/electronics-map.jpg" width="1800" height="871" loading="lazy" alt="Diagram of the robot's electronics: the battery, power PCB, Teensy 4.1 breakout, ESP32-S3 line camera, K230D with its GC2093 infrared camera, infrared and white LED boards, wheel and arm servos, ToF sensors, IMU, lever switch and conductivity sensors, joined by power, UART, I²C, digital and analog lines.">
+            <figcaption>Every board and sensor, and how they connect. Black lines carry power, orange UART, green I²C, violet digital and blue analog. <a href="img/electronics-map.jpg">Open full size</a></figcaption>
+          </figure>
+        </article>
+
+        <article class="card" id="debris">
+          <h3>Debris remover</h3>
+          <div class="demo" id="demo-debris">
+            <div class="demo-head"><span class="demo-title"><span class="demo-kind">Illustration</span> Over bumps and ramps · side view</span><div class="btns"><button type="button" class="pp">Pause</button></div></div>
+            <canvas role="img" aria-label="Side-view animation: the robot drives over a bump and a ramp with debris on the floor. On linear guides the blade rides up over each edge and drops back down, pushing every piece of debris. Fixed low, it catches on the bump. Fixed high, debris passes under it."></canvas>
+            <details class="try">
+              <summary>Try it: fix the blade low or high</summary>
+              <div class="controls">
+                <fieldset><legend>Blade</legend>
+                  <label class="chip"><input type="radio" name="d-mode" id="d-guides" checked><span>On linear guides</span></label>
+                  <label class="chip"><input type="radio" name="d-mode" id="d-low"><span>Fixed low</span></label>
+                  <label class="chip"><input type="radio" name="d-mode" id="d-high"><span>Fixed high</span></label>
+                </fieldset>
+              </div>
+              <div class="readouts">
+                <div><span class="k">Blade</span><span class="v" id="d-lift">Resting</span></div>
+                <div><span class="k">Debris pushed aside</span><span class="v" id="d-aside">0</span></div>
+                <div><span class="k">Went under the blade</span><span class="v" id="d-under">0</span></div>
+                <div><span class="k">Caught on an edge</span><span class="v" id="d-caught">0</span></div>
+              </div>
+            </details>
+          </div>
+          <p>A blade on two vertical linear guides rides up over bumps and drops back under its own weight. It pushes debris off the line without catching on edges, and the chassis stays low.</p>
+        </article>
+
+        <article class="card" id="touch-tof">
+          <h3>Bumper + ToF</h3>
+          <div class="demo" id="demo-tof">
+            <div class="demo-head"><span class="demo-title"><span class="demo-kind">Illustration</span> Feel and measure · top view</span><div class="btns"><button type="button" class="pp">Pause</button></div></div>
+            <canvas role="img" aria-label="Animation: eight ToF rays fan out from the robot toward an obstacle. A grid of 64 zones is coloured by distance."></canvas>
+            <details class="try">
+              <summary>Try it: move the obstacle</summary>
+              <div class="controls">
+                <fieldset><legend>Ahead</legend>
+                  <label class="chip"><input type="radio" name="t-mode" id="t-block" value="block" checked><span>Obstacle</span></label>
+                  <label class="chip"><input type="radio" name="t-mode" id="t-exit" value="exit"><span>Wall with opening</span></label>
+                </fieldset>
+                <label class="rng" for="t-dist">Distance <input type="range" id="t-dist" min="0" max="500" step="5" value="260"><output id="t-dist-o">260 mm</output></label>
+              </div>
+              <div class="readouts">
+                <div><span class="k">Nearest zone</span><span class="v" id="t-near">260 mm</span></div>
+                <div><span class="k">Bumper</span><span class="v" id="t-bump">Not pressed</span></div>
+                <div><span class="k">Robot state</span><span class="v sm" id="t-state">LINE_FOLLOW</span></div>
+              </div>
+            </details>
+          </div>
+          <p>The debris blade doubles as the bumper: a conductivity contact closes when it touches an obstacle. Four VL53L7CX sensors measure distance in 8 × 8 zones to find walls and the exit.</p>
+        </article>
+
+        <article class="card" id="arm">
+          <h3>Arm + grippers</h3>
+          <div class="demo" id="demo-arm">
+            <div class="demo-head"><span class="demo-title"><span class="demo-kind">Illustration</span> Grab, carry, drop · top view</span><div class="btns"><button type="button" id="m-next">Next step</button><button type="button" id="m-reset">Restart</button><button type="button" class="pp">Pause</button></div></div>
+            <canvas role="img" aria-label="Animation: the robot collects two silver balls and one black ball in the evacuation zone, then drops the silver ones in the green corner and the black one in the red corner."></canvas>
+            <div class="readouts">
+              <div><span class="k">Step</span><span class="v sm" id="m-step">EVAC_SEARCH</span></div>
+              <div><span class="k">Holding</span><span class="v sm" id="m-held">left 0/2 · right 0/1</span></div>
+              <div><span class="k">Delivered</span><span class="v sm" id="m-done">live 0/2 · dead 0/1</span></div>
+            </div>
+          </div>
+          <p>Two grippers on one lifting arm carry three victims per trip. A conductivity sensor in each claw tells live from dead: silver conducts, black doesn’t.</p>
+        </article>
+
+        <article class="card" id="making">
+          <h3>Manufacturing</h3>
+          <div class="photo-pair">
+            <img class="photo" src="img/laser.webp" width="640" height="480" loading="lazy" alt="Robot plates being cut on a laser cutter, seen through its tinted lid.">
+            <img class="photo" src="img/printer.webp" width="640" height="480" loading="lazy" alt="A 3D printer, lit from above, next to a desk.">
+          </div>
+          <p>We 3D-printed the frame and laser-cut the plates.</p>
+        </article>
+
+      </div>
+    </section>
 
     <p class="research-link"><a href="/#research">I now study how robots can learn these adjustments from the gap between what they expect and what happens. →</a></p>
   </main>
+
+  <dialog class="video-dialog" id="video-dialog" aria-labelledby="video-dialog-title">
+    <div class="video-dialog-shell">
+      <video id="video-dialog-player" controls playsinline preload="none"></video>
+      <div class="video-dialog-caption">
+        <p id="video-dialog-title"></p>
+        <button class="video-dialog-close" type="button">Close</button>
+      </div>
+    </div>
+  </dialog>
 </div>
 </body>
 </html>

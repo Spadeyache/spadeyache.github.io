@@ -20,7 +20,7 @@ Use progressive disclosure. The home page tells the clearest research story; det
 ## Page roles
 
 - `index.html` introduces Kent’s research, shows the What / Why / How story, and links to the finished work. Keep the published typography, bio, empty portrait background, robot photograph and expandable timeline. In the two-column layout, the portrait and profile links stay at their initial viewport position throughout scrolling. The FATEN integration changes the three How cards.
-- `faten/index.html` presents the 2026 robot. Quantization comes first, followed by hardware, firmware and the electronics map. Keep demo behavior in `faten/parts.js` and scoped styles in `faten/parts.css`.
+- `faten/index.html` presents the 2026 robot. A short intro (what it does, Kent's role, results, field photos with run clips) leads to the robot photo with four keys around it: on-chip detection, consistent driving, control software and custom hardware. Each key opens a section of short cards (title, one image or simulation, one or two lines, a result). Simulation controls sit behind "Try it". Keep demo and map behavior in `faten/parts.js` and scoped styles in `faten/parts.css`.
 - `faten/slope/` pairs an eight-step turning-point model with a simulated run. Only this page loads the local Three.js bundle. Label simulated traces and keep the no-WebGL reading path usable.
 - `notes.html` lists finished work. Metadata lives in `notes/<slug>/note.md`. `notes/notes.json` controls the public order. Linked entries may point to individual sections of a project.
 - `note.html?n=<slug>` renders local notes and forwards linked entries. `robot.html` leads to `/faten/#pcb`. Contact links live in the profile rail.

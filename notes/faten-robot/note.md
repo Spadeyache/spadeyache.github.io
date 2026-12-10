@@ -1,5 +1,5 @@
 ---
-title: The FATEN rescue robot
+title: Autonomous rescue robot
 kind: hardcoded
 project: RoboCupJunior Rescue Line
 link: /faten/
