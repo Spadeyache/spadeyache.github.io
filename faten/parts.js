@@ -1113,3 +1113,48 @@ function frame(now){
 }
 requestAnimationFrame(frame);
 })();
+
+/* ---------- Highlights: a hand-drawn line from each key to its part on the robot ---------- */
+(() => {
+'use strict';
+const map = document.querySelector('.map');
+if (!map) return;
+const svg = map.querySelector('.map-lines');
+const items = Array.from(map.querySelectorAll('.map-item'));
+const pinOf = item => map.querySelector('.' + item.dataset.pin);
+const paths = items.map(() => svg.appendChild(document.createElementNS('http://www.w3.org/2000/svg', 'path')));
+const wide = window.matchMedia('(min-width: 981px)');
+const f = n => n.toFixed(1);
+
+function draw(){
+  if (!wide.matches) return;
+  const box = map.getBoundingClientRect();
+  items.forEach((item, i) => {
+    const a = item.querySelector('.cap').getBoundingClientRect(), b = pinOf(item).getBoundingClientRect();
+    const fromLeft = a.right < b.left;
+    const sx = (fromLeft ? a.right + 16 : a.left - 16) - box.left, sy = a.top + a.height / 2 - box.top;
+    const ex = b.left + b.width / 2 - box.left, ey = b.top + b.height / 2 - box.top;
+    const ang = Math.atan2(ey - sy, ex - sx), rim = b.width / 2 + 4;
+    const tx = ex - Math.cos(ang) * rim, ty = ey - Math.sin(ang) * rim;
+    const dx = tx - sx, dy = ty - sy;
+    // Leave the key level, sag a little like a pen stroke, then turn in to the pin.
+    const sag = Math.min(22, Math.hypot(dx, dy) * .07);
+    paths[i].setAttribute('d', `M ${f(sx)} ${f(sy)} C ${f(sx + dx * .45)} ${f(sy + sag)}, ${f(sx + dx * .8)} ${f(ty - dy * .25 + sag * .5)}, ${f(tx)} ${f(ty)}`);
+  });
+}
+new ResizeObserver(draw).observe(map);
+wide.addEventListener('change', draw);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(draw);
+
+// Pointing at a key, its links or its pin lights up all three.
+items.forEach((item, i) => {
+  const cap = item.querySelector('.cap'), pin = pinOf(item);
+  const on = state => { cap.classList.toggle('is-on', state); pin.classList.toggle('is-on', state); paths[i].classList.toggle('is-on', state); };
+  for (const el of [item, pin]) {
+    el.addEventListener('pointerenter', () => on(true));
+    el.addEventListener('pointerleave', () => on(false));
+    el.addEventListener('focusin', () => on(true));
+    el.addEventListener('focusout', () => on(false));
+  }
+});
+})();
