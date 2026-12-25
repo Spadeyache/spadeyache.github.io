@@ -1,0 +1,29 @@
+:root{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#0b2a2c;color:#f4faf8;font:16px/1.5 "Playfair Display","Shippori Mincho",Georgia,serif;overflow:hidden}
+#sky,#snow{position:fixed;inset:0;width:100%;height:100%}
+#snow{touch-action:none;cursor:default}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#line{position:fixed;left:20px;right:20px;top:56%;margin:0;text-align:center;pointer-events:none;font-style:italic;font-weight:500;font-size:clamp(19px,2.6vw,28px);line-height:1.4;text-wrap:balance}
+#bot{position:fixed;left:38%;bottom:2.5%;height:min(27%,60vw);transform:translateX(-50%);pointer-events:none;overflow:visible}
+#sheep{position:fixed;left:57%;bottom:2.5%;height:min(14%,30vw);transform:translateX(-50%);pointer-events:none;overflow:visible}
+@media(max-width:600px){#sheep{left:78%;height:11.5%}}
+#nod{transform-origin:52px 60px;animation:nod 3.4s ease-in-out infinite alternate}
+@keyframes nod{0%,55%{transform:rotate(0)}100%{transform:rotate(-9deg)}}
+#arm{transform-origin:146px 128px;animation:wave 1.5s ease-in-out infinite alternate}
+#eyes{transform-origin:100px 66px;animation:blink 5s infinite}
+@keyframes wave{from{transform:rotate(-9deg)}to{transform:rotate(17deg)}}
+@keyframes blink{0%,95%,100%{transform:scaleY(1)}97.5%{transform:scaleY(.1)}}
+@media(prefers-reduced-motion:reduce){#arm,#eyes,#nod{animation:none}}
+#make{position:fixed;inset:0;overflow:auto;background:#0b2a2c;padding:max(28px,6vh) 20px;font-family:system-ui,sans-serif}
+#make[hidden]{display:none}
+#make>div{max-width:560px;margin:auto}
+#make h2{font:700 34px/1.1 "Playfair Display",Georgia,serif;margin:0 0 20px}
+label{display:block;margin:18px 0 6px}
+input,textarea{width:100%;padding:12px;font:16px/1.5 system-ui,sans-serif;color:inherit;background:#123b3d;border:1px solid #4d8480;border-radius:6px}
+button,#make a{min-height:44px;padding:0 16px;font:600 16px system-ui,sans-serif;color:#0b2a2c;background:#f4faf8;border:0;border-radius:6px;cursor:pointer}
+:focus-visible{outline:3px solid #ff8d7a;outline-offset:2px}
+#out{list-style:none;margin:22px 0 0;padding:0}
+#out li{display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid #2c5a59}
+#out span{flex:1;overflow-wrap:anywhere}
