@@ -2,15 +2,16 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
 <title>Merry Christmas from Kent</title>
 <link rel="icon" href="data:,">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,500&family=Shippori+Mincho:wght@800&display=swap">
-<link rel="stylesheet" href="/christmas/card.css">
-<script defer src="/christmas/card.js"></script>
+<link rel="preload" href="/christmas/great-vibes.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/christmas/card.css?v=2">
+<script defer src="/christmas/card.js?v=2"></script>
 </head>
 <body>
 <canvas id="sky" aria-hidden="true"></canvas>
@@ -43,7 +44,7 @@
 </svg>
 <canvas id="snow" aria-hidden="true"></canvas>
 <h1 class="vh" id="who">Merry Christmas</h1>
-<p id="line"><span id="greet">Merry Christmas</span></p>
+<p id="line">Merry Christmas<svg viewBox="0 0 260 22" aria-hidden="true"><path d="M4 11q50-12 100 0M156 11q50-12 100 0" fill="none" stroke="#f2bd57" stroke-width="1.6" stroke-linecap="round"/><path d="M130 2v18M122.200 6.500l15.600 9M137.800 6.500l-15.600 9" stroke="#f2bd57" stroke-width="1.8" stroke-linecap="round"/></svg></p>
 <section id="make" hidden><div>
 <h2>Links for your friends</h2>
 <label for="names">Names, one per line</label>

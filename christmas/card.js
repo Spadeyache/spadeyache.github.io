@@ -3,12 +3,12 @@ const $=i=>document.getElementById(i),sky=$('sky'),cv=$('snow'),c=cv.getContext(
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const FONT='"Playfair Display","Shippori Mincho",Georgia,serif';
 
-// Name <-> link ending. "Mary Ann" = #Mary-Ann, "Jean-Luc" = #Jean--Luc, other scripts = #u-<hex codes>
-const enc=n=>/^[A-Za-z0-9 -]+$/.test(n)?n.replace(/-/g,'--').replace(/ +/g,'-'):'u-'+[...n].map(x=>x.codePointAt(0).toString(16)).join('-');
+// Name <-> link ending. "Nana-chan" = #Nana-chan, "Mary Ann" = #Mary_Ann, other scripts = #u-<hex codes>
+const enc=n=>/^[A-Za-z0-9 -]+$/.test(n)?n.replace(/ +/g,'_'):'u-'+[...n].map(x=>x.codePointAt(0).toString(16)).join('-');
 const dec=h=>{
   if(/^u(-[0-9a-f]{1,6})+$/.test(h))try{return String.fromCodePoint(...h.slice(2).split('-').map(x=>parseInt(x,16)))}catch{return ''}
   try{h=decodeURIComponent(h)}catch{}
-  return h.replace(/--/g,'\0').replace(/-/g,' ').replace(/\0/g,'-');
+  return h.replace(/_/g,' ');
 };
 
 let W,H,name='',dots=[],air=[],t0=0;
@@ -50,11 +50,11 @@ function paintSky(){
 
 function points(){
   const o=document.createElement('canvas');o.width=W;o.height=H;const x=o.getContext('2d',{willReadFrequently:true});
-  const text=name||'Merry Christmas',words=text.split(' '),max=Math.min(W-40,1080),room=H*.34;
+  const text=name||'Merry Christmas',words=text.split(' '),max=Math.min(W-40,1080),room=H*(W<600?.3:.27);
   const fit=ls=>{x.font=`700 100px ${FONT}`;const w=Math.max(...ls.map(l=>x.measureText(l).width));return Math.min(max/w*100,room/(ls.length*1.1),230)};
   let best=[text];for(let i=1;i<words.length;i++){const l=[words.slice(0,i).join(' '),words.slice(i).join(' ')];if(fit(l)>fit(best))best=l}
   const fs=fit(best);x.font=`700 ${fs}px ${FONT}`;x.textAlign='center';x.textBaseline='middle';x.fillStyle='#fff';
-  best.forEach((l,i)=>x.fillText(l,W/2,H*.33+(i-(best.length-1)/2)*fs*1.1));
+  best.forEach((l,i)=>x.fillText(l,W/2,H*(W<600?.42:.45)+(i-(best.length-1)/2)*fs*1.1));
   const px=x.getImageData(0,0,o.width,o.height).data,all=[];let step=Math.max(2,fs/42);
   for(let Y=0;Y<H;Y+=step)for(let X=0;X<W;X+=step)if(px[(Math.floor(Y)*o.width+Math.floor(X))*4+3]>110)all.push([X+rnd(-.3,.3)*step,Y+rnd(-.3,.3)*step]);
   for(let i=all.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[all[i],all[j]]=[all[j],all[i]]}
@@ -110,7 +110,7 @@ async function route(){
   const h=location.hash.slice(1),mk=h==='make';
   $('make').hidden=!mk;if(mk)return list();
   name=dec(h).trim().slice(0,40);
-  $('who').textContent=name||'Merry Christmas';$('greet').hidden=!name;
+  $('who').textContent=name||'Merry Christmas';$('line').hidden=!name;
   const s=name||'Merry Christmas';
   await Promise.race([Promise.all([document.fonts.load('700 80px "Playfair Display"',s),document.fonts.load('800 80px "Shippori Mincho"',s)]).catch(()=>{}),new Promise(r=>setTimeout(r,2500))]);
   build(true);
